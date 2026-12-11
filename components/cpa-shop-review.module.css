@@ -7,3 +7,21 @@
 @media(max-width:1050px){.hero{min-height:365px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.photo{aspect-ratio:4/4.3}}
 @media(max-width:640px){.nav{min-height:54px}.navLink{font-size:11px}.hero{grid-template-columns:1fr;border-radius:17px}.heroCopy{padding:26px 22px}.hero h1{font-size:clamp(48px,11vw,75px);margin:13px 0}.cta{margin-top:18px}.heroArt{min-height:235px}.heroImage{top:12px;right:9%;bottom:29px;width:51%;border-radius:66px 66px 7px 7px}.logo{top:17%;left:10%;width:30%;max-width:119px}.artCaption{font-size:8px;bottom:9px}.sectionHeader{align-items:start;flex-direction:column;gap:6px}.card h3{font-size:19px}.photo{aspect-ratio:4/5.1}.views{margin-bottom:10px}.views button{min-height:40px}.description{font-size:12px}.storeCard{gap:10px;grid-template-columns:52px 1fr 15px}.storeCard img{width:52px}.storeCard h3{font-size:17px}}
 @media(max-width:355px){.grid{grid-template-columns:1fr}.photo{aspect-ratio:5/5.5}}
+
+.hatExample {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  align-items: center;
+  margin: 0 0 24px;
+  border: 1px solid #dce3ed;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #fff;
+}
+.hatExample img { display: block; width: 100%; height: auto; }
+.hatExample figcaption { padding: clamp(16px, 3vw, 32px); line-height: 1.55; }
+.hatExample figcaption p { margin-block: 6px; }
+.hatPhoto img { object-fit: contain; }
+@media (max-width: 640px) {
+  .hatExample { grid-template-columns: minmax(0, 1fr); }
+}

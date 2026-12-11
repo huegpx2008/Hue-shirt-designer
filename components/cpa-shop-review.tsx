@@ -10,10 +10,19 @@ const products = [
   {id:'hoodie', name:'Pullover Hoodie', tag:'LAYER UP', copy:'A pullover with a front pouch pocket and the full academy artwork.', style:'Gildan 18500 · Sport Grey'},
   {id:'performance', name:'Performance Tee', tag:'LIGHTWEIGHT', copy:'The short-sleeve Sport-Tek performance option.', style:'Sport-Tek ST350 · Grey Concrete'},
 ] as const;
+const hats = [
+  {id:'cp86', name:'Port Authority Five-Panel Twill Cap', color:'Navy', style:'CP86', copy:'Structured, high-profile cap in cotton twill. The five-panel front offers room for embroidery, and the hook-and-loop strap adjusts to fit.', sizes:[['OSFA',2405]]},
+  {id:'ne1020', name:'New Era 39THIRTY Stretch Mesh Cap', color:'Flag Deep Navy', style:'NE1020', copy:'Structured, mid-profile stretch-fit cap with a cotton front, ventilated polyester Spacer Mesh, and a precurved visor.', sizes:[['S/M',3523],['M/L',3523],['L/XL',3523]]},
+  {id:'c928', name:'Port Authority Flexfit Wool Blend Cap', color:'Navy', style:'C928', copy:'Classic baseball-cap shape with a structured, mid-profile crown, an acrylic/wool/spandex blend, a curved bill, and a closed stretch-fit back.', sizes:[['S/M',3663],['L/XL',3663]]},
+  {id:'ct106687', name:'Carhartt Rugged Professional Series Cap', color:'Navy', style:'CT106687', copy:'Structured, mid-profile stretch canvas cap with a mesh back, a moisture-wicking sweatband, a curved visor, and an adjustable plastic snap closure.', sizes:[['OSFA',4885]]},
+] as const;
 type Product = typeof products[number];
+type Hat = typeof hats[number];
+type Selection = Product | Hat;
+const optionsFor = (item:Selection): ReadonlyArray<readonly [string, number]> => 'sizes' in item ? item.sizes : retailBySize[item.id];
 type View = 'front' | 'back';
 const retailBySize: Record<Product['id'], ReadonlyArray<readonly [string, number]>> = {"tee":[["S",2000],["M",2000],["L",2000],["XL",2000],["2XL",2230],["3XL",2435],["4XL",2435],["5XL",2435]],"long-sleeve":[["S",2500],["M",2500],["L",2500],["XL",2500],["2XL",2668],["3XL",2932],["4XL",2932],["5XL",2932]],"hoodie":[["XS",3000],["S",3000],["M",3000],["L",3000],["XL",3000],["2XL",3347],["3XL",3618],["4XL",3618],["5XL",3618]],"performance":[["XS",2200],["S",2200],["M",2200],["L",2200],["XL",2200],["2XL",2350],["3XL",2550],["4XL",2650],["5XL",2850],["6XL",2950]]};
-const sizeLabels: Record<string,string> = { XS:'Extra Small', S:'Small', M:'Medium', L:'Large' };
+const sizeLabels: Record<string,string> = { XS:'Extra Small', S:'Small', M:'Medium', L:'Large', OSFA:'One size fits most' };
 const sizeLabel = (size:string) => sizeLabels[size] || size;
 const dollars = (n:number) => (n/100).toLocaleString('en-US',{style:'currency',currency:'USD'});
 
@@ -41,15 +50,33 @@ function ProductCard({product,index,onSample}: {product:Product;index:number;onS
   </article>;
 }
 
+function HatCard({hat,onSample}: {hat:Hat;onSample:()=>void}) {
+  return <article className={styles.card} aria-label={hat.name}>
+    <div className={styles.photo+' '+styles.hatPhoto}>
+      <img src={'/cpa-preview/hats/'+hat.id+'.webp'} alt={hat.name+' in '+hat.color+' — SanMar photo of the undecorated cap'} loading="lazy" />
+    </div>
+    <div className={styles.cardContent}>
+      <p className={styles.tag}>{hat.style} · {hat.color}</p>
+      <h3>{hat.name}</h3>
+      <p className={styles.description}>{hat.copy}</p>
+      <div className={styles.cardFooter}>
+        <span className={styles.price}>{dollars(hat.sizes[0][1])}</span>
+        <span className={styles.spec}>{hat.sizes.map(([size])=>sizeLabel(size)).join(' · ')}</span>
+        <button className={styles.choose} type="button" onClick={onSample}>Choose size <span aria-hidden="true">↗</span></button>
+      </div>
+    </div>
+  </article>;
+}
+
 export default function CpaShopReview({slug}: {slug?:string}) {
   const dialog=useRef<HTMLDialogElement>(null);
   const [size,setSize]=useState('');
   const [quantity,setQuantity]=useState(1);
-  const [selection,setSelection]=useState<Product|null>(null);
+  const [selection,setSelection]=useState<Selection|null>(null);
   const [sample,setSample]=useState<{name:string;size:string;quantity:number;unitCents:number}|null>(null);
-  const sizes=selection ? retailBySize[selection.id] : [];
+  const sizes=selection ? optionsFor(selection) : [];
   const unitCents=sizes.find(([key])=>key===size)?.[1];
-  const openSizePicker=(product:Product)=>{
+  const openSizePicker=(product:Selection)=>{
     setSelection(product);
     setSize('');
     setQuantity(1);
@@ -67,7 +94,7 @@ export default function CpaShopReview({slug}: {slug?:string}) {
         <div className={styles.heroCopy}>
           <p className={styles.eyebrow}><span />{inStore?'AUBURN, GEORGIA • GROUP STORE':'HUE STUDIO • GROUP STORES'}</p>
           <h1>{inStore?<>Auburn CPA<br/><em>Merch Shop</em></>:<>Shop Hue.<br/><em>Wear your group.</em></>}</h1>
-          <p className={styles.intro}>{inStore?'The Auburn Citizens Police Academy apparel collection. Four styles, one academy design.':'Apparel collections for local groups, teams, and organizations. Each group has its own storefront.'}</p>
+          <p className={styles.intro}>{inStore?'The Auburn Citizens Police Academy apparel collection. Shop class apparel and navy caps.':'Apparel collections for local groups, teams, and organizations. Each group has its own storefront.'}</p>
           {inStore ? <a className={styles.cta} href="#collection">Explore the collection <span aria-hidden="true">↓</span></a>
             : <Link className={styles.cta} href="/shop/citizens-police-academy">Preview the Auburn CPA shop <span aria-hidden="true">↗</span></Link>}
         </div>
@@ -81,9 +108,17 @@ export default function CpaShopReview({slug}: {slug?:string}) {
         <div className={styles.sectionHeader}><div><p className={styles.tag}>THE LINEUP / 01–04</p><h2 id="collection-heading">Find your fit.</h2></div><p>Tap Front or Back to see each side.</p></div>
         {sample && <aside className={styles.selection} role="status"><span>Sample: {sample.quantity} × {sample.name} · {sizeLabel(sample.size)} · {dollars(sample.unitCents * sample.quantity)}. Nothing was submitted.</span><button type="button" onClick={()=>setSample(null)}>Clear sample</button></aside>}
         <div className={styles.grid}>{products.map((p,i)=><ProductCard key={p.id} product={p} index={i} onSample={()=>openSizePicker(p)} />)}</div>
+        <section className={styles.collection} aria-labelledby="hats-heading">
+          <div className={styles.sectionHeader}><div><p className={styles.tag}>THE LINEUP / 05–08</p><h2 id="hats-heading">Navy caps.</h2></div><p>Four styles, each shown in its navy colorway.</p></div>
+          <figure className={styles.hatExample}>
+            <img src="/cpa-preview/hats/academy-embroidery.webp" alt="Embroidery mockup showing a silver academy shield on the front and arched Auburn, Georgia lettering on the back of a navy cap" loading="lazy" width="1200" height="800" />
+            <figcaption><p className={styles.tag}>EMBROIDERY EXAMPLE</p><p>Silver academy shield and arched Auburn, Georgia lettering. This mockup shows the design, not the exact cap or stitch placement. The SanMar photos below show each actual blank style.</p></figcaption>
+          </figure>
+          <div className={styles.grid}>{hats.map(hat=><HatCard key={hat.id} hat={hat} onSample={()=>openSizePicker(hat)} />)}</div>
+        </section>
       </section> : <section className={styles.collection} aria-labelledby="stores-heading">
         <div className={styles.sectionHeader}><div><p className={styles.tag}>GROUP STORES</p><h2 id="stores-heading">A shop for your crew.</h2></div><p>The Auburn CPA shop is shown here for layout review only.</p></div>
-        <Link href="/shop/citizens-police-academy" className={styles.storeCard}><img src={assets+'/academy-logo.webp'} alt="" /><div><p className={styles.tag}>UNLISTED SAMPLE</p><h3>Auburn Citizens Police Academy</h3><p>4 apparel styles</p></div><span aria-hidden="true">↗</span></Link>
+        <Link href="/shop/citizens-police-academy" className={styles.storeCard}><img src={assets+'/academy-logo.webp'} alt="" /><div><p className={styles.tag}>UNLISTED SAMPLE</p><h3>Auburn Citizens Police Academy</h3><p>4 apparel styles · 4 hat styles</p></div><span aria-hidden="true">↗</span></Link>
       </section>}
       <footer className={styles.foot}><strong>Hue Graphics &amp; Apparel</strong><span>Preview only. Ordering and payment are disabled.</span></footer>
     </div>
