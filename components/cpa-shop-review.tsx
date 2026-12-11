@@ -53,7 +53,7 @@ function ProductCard({product,index,onSample}: {product:Product;index:number;onS
 function HatCard({hat,onSample}: {hat:Hat;onSample:()=>void}) {
   return <article className={styles.card} aria-label={hat.name}>
     <div className={styles.photo+' '+styles.hatPhoto}>
-      <img src={'/cpa-preview/hats/'+hat.id+'.webp'} alt={hat.name+' in '+hat.color+' — SanMar photo of the undecorated cap'} loading="lazy" />
+      <img src={'/cpa-preview/hats/'+hat.id+'.webp'} alt={hat.name+' in '+hat.color+' — undecorated cap'} loading="lazy" />
     </div>
     <div className={styles.cardContent}>
       <p className={styles.tag}>{hat.style} · {hat.color}</p>
@@ -112,7 +112,7 @@ export default function CpaShopReview({slug}: {slug?:string}) {
           <div className={styles.sectionHeader}><div><p className={styles.tag}>THE LINEUP / 05–08</p><h2 id="hats-heading">Navy caps.</h2></div><p>Four styles, each shown in its navy colorway.</p></div>
           <figure className={styles.hatExample}>
             <img src="/cpa-preview/hats/academy-embroidery.webp" alt="Embroidery mockup showing a silver academy shield on the front and arched Auburn, Georgia lettering on the back of a navy cap" loading="lazy" width="1200" height="800" />
-            <figcaption><p className={styles.tag}>EMBROIDERY EXAMPLE</p><p>Silver academy shield and arched Auburn, Georgia lettering. This mockup shows the design, not the exact cap or stitch placement. The SanMar photos below show each actual blank style.</p></figcaption>
+            <figcaption><p className={styles.tag}>EMBROIDERY EXAMPLE</p><p>Silver academy shield and arched Auburn, Georgia lettering. This mockup shows the design, not the exact cap or stitch placement. The photos below show each cap before embroidery.</p></figcaption>
           </figure>
           <div className={styles.grid}>{hats.map(hat=><HatCard key={hat.id} hat={hat} onSample={()=>openSizePicker(hat)} />)}</div>
         </section>
