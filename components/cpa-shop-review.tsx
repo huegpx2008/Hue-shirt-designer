@@ -51,11 +51,15 @@ function ProductCard({product,index,onSample}: {product:Product;index:number;onS
 }
 
 function HatCard({hat,onSample}: {hat:Hat;onSample:()=>void}) {
+  const [view,setView]=useState<View>('front');
   return <article className={styles.card} aria-label={hat.name}>
     <div className={styles.photo+' '+styles.hatPhoto}>
-      <img src={'/cpa-preview/hats/'+hat.id+'.webp'} alt={hat.name+' in '+hat.color+' — undecorated cap'} loading="lazy" />
+      <img src={'/cpa-preview/hats/'+hat.id+(view==='back'?'-back':'')+'.webp'} alt={hat.name+' in '+hat.color+' — '+view+' view of the undecorated cap'} loading="lazy" />
     </div>
     <div className={styles.cardContent}>
+      <div className={styles.views} role="group" aria-label={hat.name+' photo view'}>
+        {(['front','back'] as const).map(side=><button type="button" key={side} aria-pressed={view===side} onClick={()=>setView(side)}>{side==='front'?'Front':'Back'}</button>)}
+      </div>
       <p className={styles.tag}>{hat.style} · {hat.color}</p>
       <h3>{hat.name}</h3>
       <p className={styles.description}>{hat.copy}</p>
