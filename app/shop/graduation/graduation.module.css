@@ -22,8 +22,7 @@
 .grommets{z-index:2}.grommets i{height:.85cqw;width:.85cqw;box-shadow:0 0 .22cqw #0008}
 .yard{aspect-ratio:4/3;width:min(100%,450px);margin-inline:auto;grid-template-rows:minmax(0,24%) minmax(0,1fr)}
 .congrats{grid-area:1/1/2/3;position:relative;width:100%;height:118%;z-index:1;filter:drop-shadow(.4cqw .62cqw 0 #07070ded);pointer-events:none}
-.congrats:before,.congrats span{position:absolute;inset:0;mask-size:contain;mask-repeat:no-repeat;mask-position:center}
-.congrats:before{content:"";background:#fff9ee;mask-image:url('/graduation-art/congratulations-outline.svg')}
+.congrats span{position:absolute;inset:0;mask-size:contain;mask-repeat:no-repeat;mask-position:center}
 .congrats span{background:var(--headline);mask-image:url('/graduation-art/congratulations-fill.svg')}
 .artCopy{grid-area:2/1;display:grid;grid-template-rows:minmax(0,1fr) auto auto;align-items:center;min-width:0;padding:3% 2% 0 1%;text-align:center}
 .names{min-width:0;align-self:center;line-height:.92;text-transform:uppercase;text-shadow:.24cqw .36cqw #09080bc0}
