@@ -1,0 +1,35 @@
+.page{min-height:100vh;background:#faf7ef;color:#1a2b44;overflow-wrap:anywhere}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px clamp(16px,5vw,72px);font-weight:800;color:#fff;background:#13233a}
+.nav a:last-child{font-size:.875rem;font-weight:600}.demo{background:#f3d28a;color:#2f261b;text-align:center;padding:8px;font-size:.72rem;font-weight:800;letter-spacing:.13em}
+.wrap{max-width:1280px;margin:auto;padding:clamp(16px,4vw,60px)}
+.hero{background:#172d49;color:white;border-radius:24px;padding:clamp(24px,6vw,76px);background-image:radial-gradient(ellipse at 90% 4%,#365780,transparent 58%);box-shadow:0 20px 45px #172d491a}
+.kicker{font-size:.73rem;font-weight:800;letter-spacing:.17em;text-transform:uppercase;color:#8b5318}.hero .kicker{color:#f8cc80}.hero h1{font-size:clamp(2.4rem,7vw,6.2rem);font-family:Georgia,serif;line-height:.96;font-weight:700;margin:.25em 0}.hero em{color:#ffd78d}.hero>p:last-of-type{max-width:40ch;font-size:1.05rem;margin:18px 0}
+.primary{width:max-content;max-width:100%;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:10px;background:#1c395c;color:white;padding:12px 16px;min-height:46px;font-weight:750;cursor:pointer}.hero .primary{background:#f4d28a;color:#22231f}
+.configure{scroll-margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:clamp(16px,3vw,36px);padding-top:32px;align-items:start}.left,.panel{min-width:0}
+.productNav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.productNav button,.clear{border:1px solid #9aa9b5;border-radius:8px;background:white;padding:9px 13px;min-height:44px;color:#1c395c;font-weight:700;cursor:pointer}.productNav button[aria-pressed=true]{background:#1c395c;color:white;border-color:#1c395c}
+.stage{padding:clamp(12px,3vw,28px);border-radius:18px;background:#dfebf0}.stage figcaption{margin-top:14px;font-size:.8rem}
+.art{position:relative;aspect-ratio:5/3;display:grid;grid-template-columns:1.55fr 1fr;gap:6%;align-items:center;padding:8%;border:1px solid #0004;box-shadow:0 10px 25px #16283b45;overflow:hidden}.yard{aspect-ratio:4/3;width:min(100%,425px);margin:auto;border:6px solid #fff9}
+.artCopy{display:grid;gap:.28em;line-height:1.04;min-width:0}.artCopy strong{font:700 clamp(1rem,3.2vw,2.75rem)/1 Georgia,serif;max-height:3em;overflow:hidden}.artCopy small{font-size:clamp(.58rem,1.3vw,.9rem);letter-spacing:.13em;font-weight:800}.artCopy span{font-size:clamp(.58rem,1.3vw,.9rem);max-height:2.5em;overflow:hidden}.photo{height:100%;max-height:185px;aspect-ratio:4/5;min-width:0}.photo img,.photo svg{width:100%;height:100%;border-radius:8px;object-fit:cover}
+.grommets{position:absolute;inset:2%;pointer-events:none}.grommets i{width:6px;height:6px;border:1px solid #eee;background:#1b1c22;border-radius:50%;position:absolute}.grommets i:nth-child(2n){right:0}.grommets i:nth-child(n+3){bottom:0}
+.panel{background:#fff;border:1px solid #d4dfe5;border-radius:18px;padding:clamp(16px,3vw,29px)}.panel h2{font:700 clamp(1.5rem,3vw,2.7rem)/1.05 Georgia,serif;margin:5px 0 8px}.panel>p:not(.kicker){font-size:.93rem}.panel form{margin-top:18px;display:grid;gap:10px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}.panel label{display:grid;gap:4px;font-size:.84rem;font-weight:700;min-width:0}.panel input,.panel select,.panel textarea{border:1px solid #9aabb9;border-radius:8px;padding:9px;min-height:44px;max-width:100%;width:100%;color:#172d49;font-weight:400;font-size:1rem;background:#fbfcfd}.panel small{font-size:.78rem;color:#40576a}.clear{width:max-content}.error{color:#a0292b}.summary{border-left:4px solid #1e7259;background:#eaf7f0;padding:10px 13px}
+.page :is(a,button,input,textarea,select):focus-visible{outline:3px solid #1b80b0;outline-offset:3px}.hero a:focus-visible,.nav a:focus-visible{outline-color:#fff}
+@media(max-width:760px){.configure{grid-template-columns:minmax(0,1fr)}.artCopy strong{font-size:clamp(1.32rem,6vw,2.8rem)}}
+@media(max-width:380px){.fields{grid-template-columns:minmax(0,1fr)}}
+/* Recreated from the archive's diagonal ribbons, lettering and framed portrait.
+   The faux monogram and illustration intentionally aren't customer artwork. */
+.art{isolation:isolate;container-type:inline-size;grid-template:28% 1fr/minmax(0,2.05fr) minmax(0,1fr);gap:1% 3%;padding:1.5% 3% 3%;color:#fff;background:#09080b;background-image:linear-gradient(180deg,transparent 12%,#09080b 80%),linear-gradient(18deg,#09080b 23%,var(--base) 48%,var(--light) 52%,#fff8 53%,var(--base) 54%,var(--light) 58%,#09080b 59%,var(--base) 65%,var(--light) 69%,#fff6 70%,var(--base) 71%,#09080b 76%,var(--light) 82%,var(--base) 90%)}
+.art::before{content:"";position:absolute;inset:0;z-index:-1;background:conic-gradient(from 88deg at 53% 32%,transparent 12deg,#fff6 16deg,transparent 18deg,transparent 25deg,#fff4 27deg,transparent 29deg,transparent 194deg,#fff8 220deg,transparent 229deg);opacity:.65}
+.grommets{z-index:1}
+.congrats{grid-area:1/1/2/3;align-self:start;white-space:nowrap;text-align:center;font:italic 800 12cqw/.95 "Brush Script MT","URW Chancery L",Georgia,cursive;letter-spacing:-.065em;color:var(--trim);paint-order:stroke fill;-webkit-text-stroke:.45cqw #faf5dc;text-shadow:.4cqw .8cqw #050509,.7cqw 1.1cqw #050509}
+.artCopy{grid-area:2/1;font-size:4.1cqw;text-align:center;align-self:stretch;grid-template-rows:minmax(0,1fr) auto auto;align-items:center;gap:0}
+.names{min-width:0;align-self:center;line-height:.94;text-transform:uppercase;text-shadow:.35cqw .45cqw #09080b}
+.artCopy .names strong{display:block;font:950 13.2cqw/.94 Arial,sans-serif;letter-spacing:-.03em;overflow-wrap:anywhere;max-height:1.8em}
+.names b{display:block;margin-top:.03em;color:var(--trim);font:condensed 800 7.6cqw/.96 "Arial Narrow","Liberation Sans Narrow",sans-serif;overflow-wrap:anywhere;max-height:1.8em;overflow:hidden}
+.classLine{display:flex;align-items:center;justify-content:center;gap:.35em;font:italic 700 7.3cqw/1 Georgia,serif;white-space:nowrap}
+.artCopy .classLine span{font-size:inherit;max-height:none;overflow:visible}
+.classLine b{color:var(--light);paint-order:stroke fill;-webkit-text-stroke:.42cqw #fff}
+.artCopy .classLine .schoolBadge{font:900 4.6cqw/1 Georgia,serif;color:var(--trim);padding:.15em .2em;border:1px solid currentColor;border-radius:.32em .32em .58em .58em;transform:rotate(-7deg)}
+.artCopy .schoolLine{font:italic 700 3.1cqw/1.1 Georgia,serif;padding-top:.5em;overflow:hidden}
+.photo{grid-area:2/2;max-height:none;height:100%;width:100%;aspect-ratio:auto;border:.84cqw solid var(--trim);box-shadow:0 .2cqw .6cqw #000,0 0 0 .2cqw #fff}
+.photo img,.photo svg{border-radius:0;display:block}
+.yard{grid-template-columns:minmax(0,1.67fr) minmax(0,1fr);grid-template-rows:25% 1fr;border:1px solid #14203b}.yard .congrats{color:var(--light);-webkit-text-stroke:.65cqw white}.yard .names b{color:var(--light);text-shadow:.12cqw .12cqw #fff,.35cqw .45cqw #09080b}.yard .photo{border-color:#fff}
