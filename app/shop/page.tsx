@@ -15,7 +15,14 @@ export default function ShopPage() {
     <div className="grid gap-4 sm:grid-cols-2">
       <Link className="rounded-xl border border-amber-300 bg-slate-900 p-6 font-semibold" href="/shop/graduation">Class of 2027 Graduation Shop →</Link>
       <Link className="rounded-xl border border-sky-300 bg-slate-900 p-6 font-semibold" href="/shop/citizens-police-academy">Auburn CPA Merch Shop →</Link>
-    </div></div></main>;
+    </div>
+    <section className="mt-10 rounded-2xl border border-slate-700 bg-slate-900 p-6 sm:p-9" aria-labelledby="custom-shops">
+      <p className="mb-3 text-xs font-bold uppercase tracking-widest text-amber-300">Made for groups</p>
+      <h2 id="custom-shops" className="text-2xl font-bold leading-tight sm:text-3xl">Custom shops for your team, event, or merch drop</h2>
+      <p className="mt-4 max-w-prose leading-relaxed text-slate-200">Tell us what you want to offer, and we’ll build a mini shop with a private link you can share with your group. Pick an order window, usually about two weeks. Everyone orders and pays Hue directly, and we print the orders together once the shop closes. You share the link. We handle the sizes, orders, and payments.</p>
+      <a className="mt-6 inline-flex min-h-11 items-center rounded-lg bg-amber-300 px-4 py-3 font-bold text-slate-950 hover:bg-amber-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-300" href="https://www.huegraphics.cc/contact">Ask about a custom shop</a>
+    </section>
+  </div></main>;
   if (!isCpaVisualReview()) redirect('/');
   return <CpaShopReview />;
 }
