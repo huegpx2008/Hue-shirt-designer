@@ -45,3 +45,33 @@
 .crop summary{min-height:34px;font-weight:700;font-size:.86rem;cursor:pointer}
 .crop label{margin-top:4px}
 .crop input[type=range]{padding:0;min-height:35px;accent-color:#1c395c}
+
+.art::before{filter:var(--background-filter,none)}
+.photoStack{grid-area:2/2;position:relative;min-width:0;min-height:0;isolation:isolate}
+.photoStack .photo{position:absolute;inset:0}
+.photoStack.dual .photo{inset:0 0 11% 12%}
+.secondPhoto{position:absolute;z-index:1;left:0;bottom:1%;width:48%;height:49%;display:grid;place-items:center;border:.65cqw solid var(--frame);box-shadow:.32cqw .48cqw .8cqw #000c;background:#40546b;color:white;text-align:center;font:800 1.55cqw/1.15 Arial,sans-serif;letter-spacing:.1em;overflow:hidden}
+.secondPhoto img{width:100%;height:100%;min-height:0;object-fit:cover;display:block}
+.photoStack.inset .photo{inset:0}
+.photoStack.inset .secondPhoto{left:auto;right:4%;bottom:4%;width:43%;height:42%}
+.artExtras{display:grid;gap:.32cqw;margin-top:.7cqw;align-content:end;min-width:0}
+.honor{color:var(--accent);text-transform:uppercase;font:900 2.85cqw/1 Arial,sans-serif;letter-spacing:.13em;text-shadow:.18cqw .22cqw #0a0b10}
+.college{display:flex;align-items:center;justify-content:center;gap:1cqw;min-width:0;font:800 2.6cqw/1.05 Georgia,serif;text-shadow:.12cqw .18cqw #0a0b10}
+.college img{max-width:7cqw;width:7cqw;height:5.3cqw;object-fit:contain;flex:none}
+.college span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-width:0;overflow-wrap:anywhere}
+.compact .classLine span{font-size:5.55cqw}.compact .schoolLogo{width:9.8cqw;height:9.8cqw}.compact .artWording{font-size:2.2cqw}
+.addOns{display:grid;gap:10px;border:1px solid #ccd9e1;padding:12px;border-radius:10px;min-width:0}
+.addOns legend{font-size:.94rem;padding:0 5px;color:#203e5d;font-weight:800}
+.panel .toggle{display:flex;align-items:center;gap:9px;min-height:44px}
+.panel .toggle input{width:20px;height:20px;min-height:0;flex:none;accent-color:#1c395c}
+.imageField{display:grid;gap:5px;min-width:0}
+.imageField .clear{max-width:100%;text-align:left}
+.photo.photoWithHonor{display:grid;grid-template-rows:minmax(0,1fr) auto}
+.photo .honor{display:block;background:var(--frame);color:#111824;text-align:center;padding:.56cqw .28cqw .29cqw;font:900 2.25cqw/1 Georgia,serif;letter-spacing:.13em;text-shadow:none}
+.photoStack.dual:not(.inset) .secondPhoto{left:-5%;bottom:-.45%;width:45%;height:48%;transform:rotate(-4deg)}
+.photoStack.dual:not(.inset) .photo{inset:0 0 7% 14%}
+.photoStack.dual:has(.honor):not(.inset) .secondPhoto{bottom:19%}
+.photoStack.inset:has(.honor) .secondPhoto{bottom:16%}
+.photo .honor{background:color-mix(in srgb,var(--frame),#12101b 23%);color:#fff;text-shadow:0 .14cqw .26cqw #000,0 0 .25cqw #000}
+.college img{background:#fffdf7;border-radius:.45cqw;padding:.19cqw}
+.schoolLogo[src$=".webp"]{border-radius:.5cqw;background:#fbf7ef;padding:.55cqw}
