@@ -113,7 +113,7 @@ function usePhotoFrame(url: string) {
   return [ref, frame] as const;
 }
 
-function FittedNames({first, last}: {first: string; last: string}) {
+function FittedNames({first, last, yard = false}: {first: string; last: string; yard?: boolean}) {
   const slot = useRef<HTMLDivElement>(null);
   const text = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
@@ -136,7 +136,7 @@ function FittedNames({first, last}: {first: string; last: string}) {
       const within = () => lines.scrollHeight <= h && lines.scrollWidth <= w + 1;
       size(1);
       if (within()) return;
-      let lo = .20, hi = 1;
+      let lo = yard ? .11 : .20, hi = 1;
       for (let i = 0; i < 9; i++) {
         const mid = (lo + hi) / 2;
         size(mid);
@@ -150,7 +150,7 @@ function FittedNames({first, last}: {first: string; last: string}) {
     fit(true);
     void document.fonts.ready.then(() => fit(true));
     return () => { active = false; observer.disconnect(); };
-  }, [first, last]);
+  }, [first, last, yard]);
   return <div className={s.nameSlot} ref={slot}><div className={s.names} ref={text}>
     {first && <strong>{first}</strong>}{last && <b>{last}</b>}
   </div></div>;
@@ -215,7 +215,6 @@ export default function GraduationForm() {
   const last = hasName ? lastName.trim() : 'Taylor';
   const college = collegeName.trim();
   const extras = showCollegeLine || Boolean(wording.trim());
-  const compact = !isBanner && collegeBound && Boolean(wording.trim());
   const backgroundKey = isBanner && artworkSchool && 'bannerBackground' in artworkSchool
     ? artworkSchool.bannerBackground : theme.background;
   const backgroundUrl = backgroundKey ?
@@ -257,7 +256,7 @@ export default function GraduationForm() {
           <button type="button" className={s.previewToggle} aria-controls="graduation-artwork" aria-expanded={!previewCollapsed}
             onClick={() => setPreviewCollapsed(collapsed => !collapsed)}>{previewCollapsed ? 'Show preview' : 'Hide preview'}</button>
         </div>
-        <div className={`${s.art} ${isBanner ? s.locked : s.yard} ${compact ? s.compact : ''}`} style={frame} id="graduation-artwork" data-graduation-art data-banner-layout={isBanner ? bannerLayout : undefined}>
+        <div className={`${s.art} ${isBanner ? s.locked : s.yard}`} style={frame} id="graduation-artwork" data-graduation-art data-banner-layout={isBanner ? bannerLayout : undefined} data-yard-art={!isBanner ? '' : undefined} data-yard-honor={!isBanner && honorGrad ? '' : undefined} data-yard-college={!isBanner && collegeBound && collegeLogo.url ? '' : undefined}>
           {isBanner
             ? <div className={s.congrats} data-graduation-title role="img" aria-label="Congratulations!">
                 <MasterInk className={s.masterShadow} name={`title-${letterMaster}`}/>
@@ -265,7 +264,7 @@ export default function GraduationForm() {
               </div>
             : <div className={s.congrats} role="img" aria-label="Congratulations!"><span/></div>}
           <div className={s.artCopy}>
-            <FittedNames first={first} last={last}/>
+            <FittedNames first={first} last={last} yard={!isBanner}/>
             <div className={s.classLine} data-graduation-class>
               {artworkSchool || (isOther && schoolLogo.url) ? <img className={s.schoolLogo} data-school-logo={isOther ? 'custom' : selection || 'apalachee'} src={artworkSchool?.logo ?? schoolLogo.url} alt={`${previewSchool} logo`}/> :
                 <svg className={s.schoolLogo} viewBox="0 0 64 64" aria-hidden="true"><path d="M5 24 32 14l27 10-27 10L5 24Zm11 7v13c9 8 23 8 32 0V31M55 27v16" stroke="currentColor" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round"/></svg>}
@@ -274,11 +273,10 @@ export default function GraduationForm() {
                     <MasterInk className={s.masterClass} name={`class-${letterMaster}`}/>
                     {!year || year === '2027' ? <MasterInk className={s.masterYear} name={`year-${letterMaster}`}/> : <b className={s.customYear} aria-hidden="true">{year}</b>}
                   </span>
-                : <span>Class of <b>{year || '2027'}</b></span>}
+                : <span className={s.yardYear}>Class of <b>{year || '2027'}</b></span>}
             </div>
             {extras && <div className={s.artExtras}>
               {showCollegeLine && <div className={s.college} data-college-bound-line>
-                {!isBanner && collegeLogo.url && <img src={collegeLogo.url} alt="College logo"/>}
                 <span>{college || 'College'} Bound</span>
               </div>}
               {wording.trim() && <span className={s.artWording}>{wording.trim()}</span>}
@@ -299,7 +297,8 @@ export default function GraduationForm() {
               {secondary.url ? <img ref={secondaryImageRef} src={secondary.url} alt="Your selected second photo" style={position(secondCrop)}/> : <span>SECOND<br/>PHOTO</span>}
             </div>}
           </div>
-          {isCollegeLayout && (collegeLogo.url || !college) && <div className={s.collegePlate} data-college-logo-panel>
+          {((isCollegeLayout && (collegeLogo.url || !college)) || (!isBanner && collegeBound && collegeLogo.url)) &&
+            <div className={s.collegePlate} data-college-logo-panel>
             {collegeLogo.url ? <img src={collegeLogo.url} alt="College logo"/> : <span aria-hidden="true">COLLEGE<br/>LOGO</span>}
           </div>}
         </div>
@@ -312,7 +311,7 @@ export default function GraduationForm() {
       <p>{isBanner ? '36″ × 60″ · 13 oz vinyl with grommets · Local pickup' : '18″ × 24″ · Pricing provided with a quote'}</p>
       <form onSubmit={submit} onChange={() => { setReview(null); setPhotoRequired(false); }}>
         {isBanner && <fieldset className={s.layoutPicker}>
-          <legend>Choose a layout</legend>
+          <legend>1. Choose a layout</legend>
           {Object.entries(graduationLayouts).map(([id, layout]) =>
             <label key={id} className={s.layoutChoice}>
               <input name="banner-layout" type="radio" value={id} checked={bannerLayout === id}
@@ -320,6 +319,7 @@ export default function GraduationForm() {
               <span><strong>{layout.name}</strong><small>{layout.description}</small></span>
             </label>)}
         </fieldset>}
+        <h3 className={s.formHeading}>{isBanner ? '2. Graduate details' : '1. Graduate details'}</h3>
         <div className={s.fields}>
           <label className={s.wide}><span id="graduation-school-label">School</span> <select aria-labelledby="graduation-school-label" required value={selection} onChange={e => setSelection(e.target.value as SelectedSchool)}>
             <option value="" disabled>Select the graduate’s school</option>
@@ -339,6 +339,7 @@ export default function GraduationForm() {
           <label>Last name (optional) <input maxLength={42} value={lastName} onChange={e => setLastName(e.target.value)} placeholder="Taylor"/></label>
           <label>Class year <input required inputMode="numeric" pattern="[0-9]{4}" maxLength={4} value={year} onChange={e => setYear(e.target.value)}/></label>
         </div>
+        <h3 className={s.formHeading}>{isBanner ? '3. Add a photo' : '2. Add a photo'}</h3>
         <ImageField label="Graduate photo" image={primary} clear={() => {setCrop(center); setReview(null);}}/>
         {isBanner && photoRequired && <p className={s.error} role="alert">Add the graduate’s photo to review this banner.</p>}
         {primary.url && <CropControls label="Photo" crop={crop} frame={primaryFrame} onChange={value => { setCrop(value); setReview(null); }}/>}

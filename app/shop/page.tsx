@@ -4,25 +4,50 @@ import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import CpaShopReview from '@/components/cpa-shop-review';
 import { isCpaVisualReview } from '@/lib/cpa-shop-review';
+import ShopPreviewHeader from './shop-preview-header';
+import s from './shop-preview.module.css';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Shop Hue visual review', robots: { index: false, follow: false } };
 export default function ShopPage() {
-  if (isGraduationPreview()) return <main className="min-h-screen bg-slate-950 px-5 py-16 text-white"><div className="mx-auto max-w-4xl">
-    <p className="mb-3 text-sm font-bold tracking-widest text-amber-300">HUE STUDIO · DESIGN PREVIEW</p>
-    <h1 className="mb-4 text-5xl font-bold">Shop Hue.</h1>
-    <p className="mb-8 text-slate-300">Choose a collection to explore. Ordering is turned off.</p>
-    <div className="grid gap-4 sm:grid-cols-2">
-      <Link className="rounded-xl border border-amber-300 bg-slate-900 p-6 font-semibold" href="/shop/graduation">Class of 2027 Graduation Shop →</Link>
-      <Link className="rounded-xl border border-sky-300 bg-slate-900 p-6 font-semibold" href="/shop/citizens-police-academy">Auburn CPA Merch Shop →</Link>
+  if (isGraduationPreview()) return <main className={s.page}>
+    <ShopPreviewHeader home/>
+    <div className={s.shell}>
+      <header className={s.intro}>
+        <div><p className={s.eyebrow}>CUSTOM PRINT · APPAREL · MERCH</p>
+          <h1>Shop Hue</h1>
+          <p>Explore collections made by Hue Graphics in Bethlehem, Georgia.</p>
+        </div>
+        <p className={s.pill}><span aria-hidden="true"/>Design preview · Orders off</p>
+      </header>
+      <section className={s.collections} aria-labelledby="collections">
+        <h2 id="collections">Collections</h2>
+        <div className={s.cards}>
+          <Link className={s.card} href="/shop/graduation">
+            <span className={s.cardIcon} aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M3 9l9-4 9 4-9 4-9-4zm4 2v5c2.5 2 7.5 2 10 0v-5m4-2v7"/></svg></span>
+            <span className={s.eyebrow}>CLASS OF 2027</span><h3>Graduation Shop</h3>
+            <p>Personalize a banner or yard sign with school colors and your graduate’s photo.</p>
+            <span className={s.cardAction}>Explore graduation designs <span aria-hidden="true">→</span></span>
+          </Link>
+          <Link className={s.card} href="/shop/citizens-police-academy">
+            <span className={s.cardIcon} aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M8 4 3 7l2.5 4.5L8 10v10h8V10l2.5 1.5L21 7l-5-3c-.8 1.5-2.3 2-4 2s-3.2-.5-4-2z"/></svg></span>
+            <span className={s.eyebrow}>AUBURN CITIZENS POLICE ACADEMY</span><h3>CPA Merch Shop</h3>
+            <p>Browse apparel and embroidered hats for the Auburn CPA collection.</p>
+            <span className={s.cardAction}>Explore CPA merch <span aria-hidden="true">→</span></span>
+          </Link>
+        </div>
+      </section>
+      <section className={s.custom} aria-labelledby="custom-shops">
+        <div>
+          <p className={s.eyebrow}>MADE FOR GROUPS</p>
+          <h2 id="custom-shops">A custom shop for your team or event</h2>
+          <p>We build your mini shop. You share the private link. Hue takes the orders and payments, then prints everything together after the order window closes.</p>
+          <a className={s.action} href="https://www.huegraphics.cc/contact">Ask about a custom shop <span aria-hidden="true">→</span></a>
+        </div>
+        <ol className={s.steps}><li>Pick what to offer</li><li>Share your private shop link</li><li>Hue handles orders and printing</li></ol>
+      </section>
     </div>
-    <section className="mt-10 rounded-2xl border border-slate-700 bg-slate-900 p-6 sm:p-9" aria-labelledby="custom-shops">
-      <p className="mb-3 text-xs font-bold uppercase tracking-widest text-amber-300">Made for groups</p>
-      <h2 id="custom-shops" className="text-2xl font-bold leading-tight sm:text-3xl">Custom shops for your team, event, or merch drop</h2>
-      <p className="mt-4 max-w-prose leading-relaxed text-slate-200">Tell us what you want to offer, and we’ll build a mini shop with a private link you can share with your group. Pick an order window, usually about two weeks. Everyone orders and pays Hue directly, and we print the orders together once the shop closes. You share the link. We handle the sizes, orders, and payments.</p>
-      <a className="mt-6 inline-flex min-h-11 items-center rounded-lg bg-amber-300 px-4 py-3 font-bold text-slate-950 hover:bg-amber-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-300" href="https://www.huegraphics.cc/contact">Ask about a custom shop</a>
-    </section>
-  </div></main>;
+  </main>;
   if (!isCpaVisualReview()) redirect('/');
   return <CpaShopReview />;
 }

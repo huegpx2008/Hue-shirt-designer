@@ -168,3 +168,72 @@
 .collegePlate span{font:900 1.45cqw/1.15 Arial,sans-serif;letter-spacing:.1em}
 
 .schoolLogo:is([data-school-logo="jackson-county"],[data-school-logo="jefferson"],[data-school-logo="mill-creek"],[data-school-logo="commerce"],[data-school-logo="east-hall"],[data-school-logo="east-jackson"],[data-school-logo="flowery-branch"]){background:transparent;padding:0;border-radius:0}
+
+/* The 24 × 18 yard sign has its own road-readable grid rather than a squeezed banner. */
+.art.yard{display:block;padding:0}
+.yard .congrats{position:absolute;left:4%;top:4%;width:92%;height:17%;filter:drop-shadow(.35cqw .45cqw 0 #06070c)}
+.yard .artCopy{display:contents}
+.yard .nameSlot{position:absolute;left:5%;top:25%;width:51%;height:39%}
+.yard .names strong,.yard .names b{overflow-wrap:normal;word-break:normal;text-wrap:balance}
+.yard .names b{color:#fff;margin-top:1cqw}
+.yard .classLine{position:absolute;inset:0;pointer-events:none}
+.yard .yardYear{position:absolute;top:66%;left:4%;width:53%;text-align:center;color:#fff;text-transform:uppercase;letter-spacing:.08em;font:800 4.3cqw/1.1 Arial,sans-serif}
+.yard .yardYear b{font:inherit;font-size:1.32em;letter-spacing:.035em;-webkit-text-stroke:0;color:var(--accent)}
+.yard .schoolLogo{position:absolute;left:5%;bottom:6%;width:14cqw;height:12cqw}
+.yard .artExtras{position:absolute;left:22%;right:43%;bottom:4.2%;min-height:13%;margin:0;text-align:left;align-content:center;gap:.4cqw}
+.yard .college{justify-content:flex-start;font-size:2.7cqw}
+.yard .artWording{font-size:2.25cqw;margin:0}
+.yard .photoStack{position:absolute;left:59.5%;top:24%;width:36%;height:69%}
+.yard .photoStack .photo{margin-top:0}
+.yard .photo .honor{font-size:2.35cqw;padding:.7cqw .25cqw .5cqw}
+.yard .collegePlate{width:18%;height:18%;bottom:3%;right:2%}
+.yard[data-yard-honor] .collegePlate{bottom:19%}
+.yard .photoStack.dual:not(.inset) .secondPhoto{left:0;bottom:0;width:40%;height:36%}
+.yard .photoStack.dual:not(.inset) .photo{inset:0 0 4% 11%}
+.yard[data-yard-college] .photoStack.inset .secondPhoto{right:4%;top:4%;bottom:auto;width:38%;height:35%}
+.yard[data-yard-college] .photoStack.dual:not(.inset) .secondPhoto{z-index:2}
+
+/* Preview shell uses the Hue website and HQ brand palette, not the selected school's palette. */
+.page{--shop-bg:#08111f;--shop-panel:#101e31;--shop-line:#2a435d;--shop-copy:#f4f8fc;--shop-muted:#b5c8da;--shop-blue:#1f73be;--shop-cyan:#50c7ff;min-height:100vh;background:radial-gradient(ellipse at 8% 0%,#122943 0%,transparent 33rem),var(--shop-bg);color:var(--shop-copy);font-family:Arial,Helvetica,sans-serif;color-scheme:dark}
+.wrap{max-width:1440px;padding:clamp(13px,3vw,42px) clamp(12px,4vw,54px)}
+.intro{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:18px;border-bottom:1px solid #22374e;padding-bottom:15px}
+.intro .kicker,.panel .kicker{color:var(--shop-cyan);font-size:.71rem;letter-spacing:.12em}
+.intro h1{font-size:clamp(2rem,4.5vw,4.1rem);line-height:1.02;letter-spacing:-.045em;font-weight:900;margin:4px 0 8px}
+.intro>div>p:last-child{font-size:clamp(.85rem,1vw,1rem);max-width:52ch;color:var(--shop-muted);margin:0}
+.previewPill{flex:none;display:flex;align-items:center;gap:7px;max-width:100%;font-size:.73rem;font-weight:700;color:#b9daf3;border:1px solid #365676;border-radius:100px;background:#142941;padding:7px 11px}
+.previewPill span{width:7px;height:7px;flex:none;border-radius:50%;background:var(--shop-cyan)}
+.configure{padding-top:0;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:clamp(14px,2vw,28px)}
+.productNav{gap:6px}
+.productNav button,.clear{color:#daecfb;background:#122238;border:1px solid #3a5875}
+.productNav button[aria-pressed=true]{background:#173858;border-color:#5c9fd6;color:#fff;box-shadow:inset 0 2px 0 #46a3ed}
+.stage,.panel{background:var(--shop-panel);border:1px solid var(--shop-line);border-radius:13px}
+.stage figcaption,.panel small,.panel>p:not(.kicker){color:var(--shop-muted)}
+.previewLabel{color:#dceafb}
+.previewToggle{color:#a8d8ff}
+.panel>h2{font:900 clamp(1.4rem,2.2vw,2.2rem)/1.08 Arial,Helvetica,sans-serif;letter-spacing:-.035em}
+.panel form{gap:12px}
+.formHeading{margin:6px 0 0;font-size:.95rem;line-height:1.2;color:#edf5fe}
+.layoutPicker legend,.addOns legend{color:#edf5fe}
+.panel .layoutChoice,.panel input:not([type=checkbox],[type=radio],[type=range]),.panel select,.panel textarea,.crop{background:#0a1728;border-color:#3a5875;color:#f4f8fc}
+.panel input::placeholder,.panel textarea::placeholder{color:#9eafbf;opacity:1}
+.panel .layoutChoice:has(:checked){background:#143b5c;border-color:#59a5e6;box-shadow:inset 0 0 0 1px #59a5e6}
+.panel .layoutChoice input,.panel .toggle input,.crop input[type=range]{accent-color:#58aaf0}
+.panel input[type=file]::file-selector-button{font:inherit;border:1px solid #427399;border-radius:5px;background:#163450;color:#e3f3ff;padding:4px 8px}
+.addOns{border-color:#3a5875}
+.primary{background:var(--shop-blue);color:#fff}
+.primary:hover{background:#1d65a5}
+.error{color:#ffb9b9}
+.summary{background:#112c30;border-color:#51baaa;color:#f0fff9}
+.page :is(a,button,input,textarea,select,summary):focus-visible{outline-color:#75c8ff}
+@media(max-width:760px){
+  .intro{display:block;margin-bottom:12px;padding-bottom:9px}
+  .intro h1{margin-block:3px 5px}
+  .previewPill{display:inline-flex;margin-top:6px;padding:4px 8px}
+  .productNav{margin-bottom:8px}
+  .stage{box-shadow:0 6px 16px #020710b8}
+  .panel{margin-top:10px}
+}
+@media(max-width:440px){
+  .productNav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .productNav button{padding-inline:4px;min-width:0;white-space:nowrap;font-size:.77rem}
+}
