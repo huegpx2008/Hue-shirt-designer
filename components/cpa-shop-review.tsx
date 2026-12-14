@@ -119,12 +119,12 @@ export default function CpaShopReview({slug,orderMode=false,demo=false,closed=fa
       {inStore && <aside className={styles.orderSchedule} aria-label="Order and pickup dates">
         <div><strong>{closed?'Online ordering is closed':'Order online through Jan. 8'}</strong><span>{closed?'Ordering ended Jan. 8, 2027.':'Friday, Jan. 8, 2027 is the last day to order.'}</span></div>
         <div><strong>Pickup starts Jan. 19</strong><span>Orders will be available on or after Jan. 19, 2027. We’ll notify you when yours is ready for pickup.</span></div>
-      </aside>
+      </aside>}
       <header className={styles.hero}>
         <div className={styles.heroCopy}>
           <p className={styles.eyebrow}><span />{inStore?'AUBURN, GEORGIA • GROUP STORE':'HUE STUDIO • GROUP STORES'}</p>
           <h1>{inStore?<>Auburn CPA<br/><em>Merch Shop</em></>:<>Shop Hue.<br/><em>Wear your group.</em></>}</h1>
-          <p className={styles.intro}>{inStore?(orderMode?'Choose your class apparel and request an invoice from Hue.':'The Auburn Citizens Police Academy apparel collection. Shop class apparel and navy caps.'):'Apparel collections for local groups, teams, and organizations. Each group has its own storefront.'}</p>
+          <p className={styles.intro}>{inStore?(closed?'Ordering has closed. We’ll notify you when your order is ready for pickup.':orderMode?'Choose your class apparel and request an invoice from Hue.':'The Auburn Citizens Police Academy apparel collection. Shop class apparel and navy caps.'):'Apparel collections for local groups, teams, and organizations. Each group has its own storefront.'}</p>
           {inStore ? <a className={styles.cta} href="#collection">Explore the collection <span aria-hidden="true">↓</span></a>
             : <Link className={styles.cta} href="/shop/citizens-police-academy">Preview the Auburn CPA shop <span aria-hidden="true">↗</span></Link>}
         </div>
