@@ -2,13 +2,22 @@
 
 import { type CSSProperties, type FormEvent, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { graduationBackgrounds, graduationPalettes, graduationSchools, type GraduationPaletteId, type GraduationSchoolId } from '@/lib/graduation-schools';
+import { badgeInk, bannerProofBackgrounds, graduationLayouts, type GraduationLayoutId } from '@/lib/graduation-layouts';
+import master from '@/lib/graduation-master-lettering.json';
 import s from './graduation.module.css';
 
 type Product = 'banner' | 'yard';
 type SelectedSchool = GraduationSchoolId | 'other' | '';
 type Crop = { x: number; y: number; zoom: number };
 type PhotoFrame = { canMoveX: boolean; canMoveY: boolean };
-type Review = { graduate: string; school: string; year: string; manualArtwork: boolean; wording: string; palette: string; honorGrad: boolean; college: string; secondPhoto: boolean };
+type Review = { graduate: string; school: string; year: string; manualArtwork: boolean; wording: string; palette: string; honorGrad: boolean; college: string; secondPhoto: boolean; layout: string };
+function MasterInk({name, className, label}: {name: keyof typeof master; className?: string; label?: string}) {
+  const {viewBox, paths} = master[name];
+  return <svg viewBox={viewBox} preserveAspectRatio="none" className={className}
+    role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true} focusable="false">
+    {paths.map((item, i) => <path key={i} d={item.d} transform={item.transform ?? undefined}/>)}
+  </svg>;
+}
 const center = { x: 50, y: 50, zoom: 100 };
 const formats = ['image/jpeg', 'image/png', 'image/webp'];
 const accept = formats.join(',');
@@ -156,7 +165,9 @@ export default function GraduationForm() {
   const [lastName, setLastName] = useState('');
   const [year, setYear] = useState('2027');
   const [wording, setWording] = useState('');
-  const [honorGrad, setHonorGrad] = useState(false);
+  const [bannerLayout, setBannerLayout] = useState<GraduationLayoutId>('regular');
+  const [yardHonor, setYardHonor] = useState(false);
+  const [photoRequired, setPhotoRequired] = useState(false);
   const [collegeBound, setCollegeBound] = useState(false);
   const [collegeName, setCollegeName] = useState('');
   const [photoLayout, setPhotoLayout] = useState<'single' | 'overlap' | 'inset'>('single');
@@ -182,10 +193,13 @@ export default function GraduationForm() {
   const schoolLogo = useImage();
   const collegeLogo = useImage();
   const [primaryImageRef, primaryFrame] = usePhotoFrame(primary.url);
-  const [secondaryImageRef, secondaryFrame] = usePhotoFrame(photoLayout === 'single' ? '' : secondary.url);
   const isBanner = product === 'banner';
+  const template = graduationLayouts[bannerLayout];
+  const honorGrad = isBanner ? bannerLayout === 'honor' : yardHonor;
+  const [secondaryImageRef, secondaryFrame] = usePhotoFrame(isBanner || photoLayout === 'single' ? '' : secondary.url);
+  const templatePortrait = isBanner ? template.portrait : undefined;
   const isOther = selection === 'other';
-  const showSecond = photoLayout !== 'single';
+  const showSecond = !isBanner && photoLayout !== 'single';
   const selectedSchool = selection && !isOther ? graduationSchools[selection] : undefined;
   const artworkSchool = isOther ? undefined : selectedSchool ?? graduationSchools.apalachee;
   const customTheme = graduationPalettes[palette];
@@ -198,9 +212,15 @@ export default function GraduationForm() {
   const college = collegeName.trim();
   const extras = collegeBound || Boolean(wording.trim());
   const compact = collegeBound && Boolean(wording.trim());
+  const backgroundUrl = theme.background ?
+    (isBanner ? bannerProofBackgrounds[theme.background] : undefined) ?? graduationBackgrounds[theme.background].preview : '';
+  const honorFrame = theme.frame === '#f6f8ff' ? theme.headline : theme.frame;
   const frame = {
-    '--base': theme.base, '--accent': theme.accent, '--headline': theme.headline, '--frame': theme.frame,
-    '--background': theme.background ? `url("${graduationBackgrounds[theme.background].preview}")` : 'none',
+    '--base': theme.base, '--accent': theme.accent,
+    '--headline': isBanner && template.titleInk === 'white' ? '#fff' : theme.headline,
+    '--frame': isBanner ? (honorGrad ? honorFrame : '#fff') : theme.frame,
+    '--badge-ink': badgeInk(honorFrame),
+    '--background': backgroundUrl ? `url("${backgroundUrl}")` : 'none',
     '--background-filter': 'filter' in theme ? theme.filter ?? 'none' : 'none',
   } as CSSProperties;
   const activeImages = [primary, ...(showSecond ? [secondary] : []), ...(isOther ? [schoolLogo] : []), ...(collegeBound ? [collegeLogo] : [])];
@@ -209,7 +229,12 @@ export default function GraduationForm() {
     event.preventDefault();
     if (!firstName.trim() || !realSchool || !/^\d{4}$/.test(year) || (collegeBound && !college) ||
       activeImages.some(image => image.error || image.pending)) return;
-    setReview({ graduate: [firstName.trim(), lastName.trim()].filter(Boolean).join(' '), school: realSchool, year,
+    if (isBanner && !primary.url) {
+      setPhotoRequired(true);
+      return;
+    }
+    setPhotoRequired(false);
+    setReview({ layout: isBanner ? template.name : 'Yard sign', graduate: [firstName.trim(), lastName.trim()].filter(Boolean).join(' '), school: realSchool, year,
       manualArtwork: isOther, wording: wording.trim(), palette: isOther ? customTheme.name : '',
       honorGrad, college: collegeBound ? college : '', secondPhoto: showSecond && Boolean(secondary.url) });
   }
@@ -225,15 +250,24 @@ export default function GraduationForm() {
           <button type="button" className={s.previewToggle} aria-controls="graduation-artwork" aria-expanded={!previewCollapsed}
             onClick={() => setPreviewCollapsed(collapsed => !collapsed)}>{previewCollapsed ? 'Show preview' : 'Hide preview'}</button>
         </div>
-        <div className={`${s.art} ${isBanner ? '' : s.yard} ${compact ? s.compact : ''}`} style={frame} id="graduation-artwork" data-graduation-art>
-          {isBanner && <div className={s.grommets} aria-hidden="true"><i/><i/><i/><i/></div>}
-          <div className={s.congrats} role="img" aria-label="Congratulations!"><span/></div>
+        <div className={`${s.art} ${isBanner ? s.locked : s.yard} ${compact ? s.compact : ''}`} style={frame} id="graduation-artwork" data-graduation-art data-banner-layout={isBanner ? bannerLayout : undefined}>
+          {isBanner
+            ? <div className={s.congrats} data-graduation-title role="img" aria-label="Congratulations!">
+                <MasterInk className={s.masterShadow} name={`title-${bannerLayout}`}/>
+                <MasterInk className={s.masterTitle} name={`title-${bannerLayout}`}/>
+              </div>
+            : <div className={s.congrats} role="img" aria-label="Congratulations!"><span/></div>}
           <div className={s.artCopy}>
             <FittedNames first={first} last={last}/>
-            <div className={s.classLine}>
+            <div className={s.classLine} data-graduation-class>
               {artworkSchool || (isOther && schoolLogo.url) ? <img className={s.schoolLogo} src={artworkSchool?.logo ?? schoolLogo.url} alt={`${previewSchool} logo`}/> :
                 <svg className={s.schoolLogo} viewBox="0 0 64 64" aria-hidden="true"><path d="M5 24 32 14l27 10-27 10L5 24Zm11 7v13c9 8 23 8 32 0V31M55 27v16" stroke="currentColor" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round"/></svg>}
-              <span>Class of <b>{year || '2027'}</b></span>
+              {isBanner
+                ? <span className={s.templateClass} aria-label={`Class of ${year || '2027'}`} role="img">
+                    <MasterInk className={s.masterClass} name={`class-${bannerLayout}`}/>
+                    {!year || year === '2027' ? <MasterInk className={s.masterYear} name={`year-${bannerLayout}`}/> : <b className={s.customYear} aria-hidden="true">{year}</b>}
+                  </span>
+                : <span>Class of <b>{year || '2027'}</b></span>}
             </div>
             {extras && <div className={s.artExtras}>
               {collegeBound && <div className={s.college}>
@@ -243,7 +277,7 @@ export default function GraduationForm() {
               {wording.trim() && <span className={s.artWording}>{wording.trim()}</span>}
             </div>}
           </div>
-          <div className={`${s.photoStack} ${showSecond ? s.dual : ''} ${photoLayout === 'inset' ? s.inset : ''}`}>
+          <div className={`${s.photoStack} ${showSecond ? s.dual : ''} ${showSecond && photoLayout === 'inset' ? s.inset : ''}`} style={templatePortrait}>
             <div className={`${s.photo} ${honorGrad ? s.photoWithHonor : ''}`} data-graduation-photo><div className={s.photoViewport}>{primary.url ? <img ref={primaryImageRef} src={primary.url} alt="Your selected graduate photo" style={position(crop)}/> :
               <svg viewBox="0 0 150 180" role="img" aria-label="Sample photo placeholder">
                 <defs><linearGradient id="sample-slate" x2="0" y2="1"><stop stopColor="#8f9dab"/><stop offset="1" stopColor="#3f5267"/></linearGradient></defs>
@@ -253,7 +287,7 @@ export default function GraduationForm() {
                 <path d="M19 58 75 36l56 22-56 22zM45 68v18l30 12 30-12V68" fill="#111b2d"/>
                 <path d="M123 61v32" stroke="var(--accent)" strokeWidth="3"/>
                 <text x="75" y="157" textAnchor="middle" fontSize="10" letterSpacing="1.5" fontFamily="sans-serif" fill="#fff">YOUR PHOTO</text>
-              </svg>}</div>{honorGrad && <span className={s.honor}>Honor Grad</span>}</div>
+              </svg>}</div>{honorGrad && <span className={s.honor}>{isBanner ? <MasterInk name="badge-honor" label="Honor Grad"/> : 'Honor Grad'}</span>}</div>
             {showSecond && <div className={s.secondPhoto} data-graduation-second-photo>
               {secondary.url ? <img ref={secondaryImageRef} src={secondary.url} alt="Your selected second photo" style={position(secondCrop)}/> : <span>SECOND<br/>PHOTO</span>}
             </div>}
@@ -266,7 +300,16 @@ export default function GraduationForm() {
       <p className={s.kicker}>{isBanner ? 'PHOTO BANNER' : 'QUOTE REQUEST ONLY'}</p>
       <h2 id="product-title">{isBanner ? 'Personalized graduation banner' : 'Personalized graduation yard sign'}</h2>
       <p>{isBanner ? '36″ × 60″ · 13 oz vinyl with grommets · Local pickup' : '18″ × 24″ · Pricing provided with a quote'}</p>
-      <form onSubmit={submit} onChange={() => setReview(null)}>
+      <form onSubmit={submit} onChange={() => { setReview(null); setPhotoRequired(false); }}>
+        {isBanner && <fieldset className={s.layoutPicker}>
+          <legend>Choose a layout</legend>
+          {Object.entries(graduationLayouts).map(([id, layout]) =>
+            <label key={id} className={s.layoutChoice}>
+              <input name="banner-layout" type="radio" value={id} checked={bannerLayout === id}
+                onChange={() => setBannerLayout(id as GraduationLayoutId)}/>
+              <span><strong>{layout.name}</strong><small>{layout.description}</small></span>
+            </label>)}
+        </fieldset>}
         <div className={s.fields}>
           <label className={s.wide}><span id="graduation-school-label">School</span> <select aria-labelledby="graduation-school-label" required value={selection} onChange={e => setSelection(e.target.value as SelectedSchool)}>
             <option value="" disabled>Select the graduate’s school</option>
@@ -287,15 +330,16 @@ export default function GraduationForm() {
           <label>Class year <input required inputMode="numeric" pattern="[0-9]{4}" maxLength={4} value={year} onChange={e => setYear(e.target.value)}/></label>
         </div>
         <ImageField label="Graduate photo" image={primary} clear={() => {setCrop(center); setReview(null);}}/>
+        {isBanner && photoRequired && <p className={s.error} role="alert">Add the graduate’s photo to review this banner.</p>}
         {primary.url && <CropControls label="Photo" crop={crop} frame={primaryFrame} onChange={value => { setCrop(value); setReview(null); }}/>}
-        <label>Photo layout <select value={photoLayout} onChange={e => setPhotoLayout(e.target.value as typeof photoLayout)}>
+        {!isBanner && <label>Photo layout <select value={photoLayout} onChange={e => setPhotoLayout(e.target.value as typeof photoLayout)}>
           <option value="single">One photo</option><option value="overlap">Two photos · overlap</option><option value="inset">Two photos · corner inset</option>
-        </select></label>
+        </select></label>}
         {showSecond && <><ImageField label="Second photo" image={secondary} clear={() => {setSecondCrop(center);setReview(null);}}/>
           {secondary.url && <CropControls label="Second photo" crop={secondCrop} frame={secondaryFrame} onChange={value => { setSecondCrop(value); setReview(null); }}/>}</>}
         <fieldset className={s.addOns}>
           <legend>Special touches</legend>
-          <label className={s.toggle}><input type="checkbox" checked={honorGrad} onChange={e => setHonorGrad(e.target.checked)}/> Add Honor Grad</label>
+          {!isBanner && <label className={s.toggle}><input type="checkbox" checked={yardHonor} onChange={e => setYardHonor(e.target.checked)}/> Add Honor Grad</label>}
           <label className={s.toggle}><input type="checkbox" checked={collegeBound} onChange={e => setCollegeBound(e.target.checked)}/> Add college-bound line</label>
           {collegeBound && <>
             <label>College name <input required pattern={".*\\S.*"} maxLength={60} value={collegeName} onChange={e => setCollegeName(e.target.value)} placeholder="Example: Georgia State"/></label>
@@ -309,7 +353,7 @@ export default function GraduationForm() {
         {review && <div className={s.summary} role="status">
           <strong>{review.graduate} · {review.school} · Class of {review.year}</strong>
           {review.manualArtwork && <p>Custom school artwork for Hue review · {review.palette}.</p>}
-          {review.honorGrad && <p>Honor Grad</p>}
+          <p>Layout: {review.layout}{!isBanner && review.honorGrad ? ' · Honor Grad' : ''}</p>
           {review.college && <p>{review.college} Bound</p>}
           {review.secondPhoto && <p>Includes second photo.</p>}
           {review.wording && <p>{review.wording}</p>}
