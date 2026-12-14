@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { pricedCpaCart } from '@/lib/cpa-request-catalog';
 import { cpaRequestDeadline } from '@/lib/server/cpa-request-config';
 import { contentLengthExceeds,enforceRateLimit,isSameOriginMutation } from '@/lib/server/request-security';
-import { isPrivateCpaRequestReview } from '@/lib/server/cpa-request-review';
+import { isPrivateCpaRequestReview, isCpaSandboxPreview } from '@/lib/server/cpa-request-review';
 export const runtime='nodejs';
 
 const reply=(data:Record<string,unknown>,status=200)=>NextResponse.json(data,{status,headers:{'Cache-Control':'no-store'}});
@@ -13,7 +13,7 @@ function validOrigin(request:Request){
   if(!origin)return false;
   const configured=process.env.STUDIO_CPA_ORDER_ORIGIN;
   try{
-    if(isPrivateCpaRequestReview()){
+    if(isPrivateCpaRequestReview()||isCpaSandboxPreview()){
       const host=process.env.VERCEL_URL;
       // Branch alias support remains same-origin; do not accept cross-origin requests.
       return host?new URL(origin).origin==='https://'+host||isSameOriginMutation(request):isSameOriginMutation(request);
@@ -31,7 +31,8 @@ function validOrigin(request:Request){
 }
 export async function POST(request: Request){
   const demo=isPrivateCpaRequestReview();
-  const closeAt=demo?'2099-01-01T00:00:00.000Z':cpaRequestDeadline();
+  const sandbox=isCpaSandboxPreview();
+  const closeAt=(demo||sandbox)?'2099-01-01T00:00:00.000Z':cpaRequestDeadline();
   if(!closeAt)return reply({error:'This store is not accepting requests right now.'},404);
   if(!validOrigin(request))return reply({error:'Invalid request origin.'},403);
   if(!request.headers.get('content-type')?.toLowerCase().startsWith('application/json'))return reply({error:'Invalid request format.'},400);
@@ -54,10 +55,31 @@ export async function POST(request: Request){
         totalCents:priced.totalCents,items:priced.items.map(({title,size,quantity})=>({title,size,quantity})),
         payment:'Full amount only',status:'Unsent · not in production'}});
     }
+    if(sandbox && (name!=='Sample Guest'||email!=='cpa-preview@example.invalid'||phone!=='+1 (404) 555-0100'))
+      return reply({error:'Use the test contact shown in the form.'},400);
     payload={checkoutId:requestId,order:{storeSlug:'citizens-police-academy',closeAt,customer:{name,email,phone},
       fulfillment:{method:'pickup'},items:priced.items,subtotalCents:priced.subtotalCents,taxCents:priced.taxCents,
       totalCents:priced.totalCents,shippingCents:0}};
   } catch {return reply({error:'Check the sizes, quantities and contact details.'},400);}
+  if(sandbox){
+    try{
+      const key=process.env.CPA_ISOLATED_TEST_SECRET?.trim()??'';
+      const publishable=process.env.CPA_ISOLATED_TEST_PUBLISHABLE?.trim()??'';
+      if(!/^[0-9a-f]{64}$/.test(key)||!/^sb_publishable_[A-Za-z0-9_-]+$/.test(publishable))throw Error('Test connection not configured');
+      const submitted=await fetch('https://tdgwozdhgtdnoxpnexvj.supabase.co/rest/v1/rpc/hq_cpa_preview_submit',{
+        method:'POST',headers:{'Content-Type':'application/json',apikey:publishable},
+        body:JSON.stringify({p_key:key,p_id:payload.checkoutId,p_order:payload.order}),
+        signal:AbortSignal.timeout(10000),redirect:'error',cache:'no-store'});
+      if(submitted.ok){
+        const invoice=await submitted.json();
+        if(typeof invoice?.number==='string'&&invoice.number.startsWith('CPA-TEST-')&&invoice.status==='unpaid')
+          return reply({accepted:true,demoInvoice:invoice});
+      }else if(submitted.status===400 && (await submitted.json())?.message==='Checkout details changed'){
+        return reply({error:'That test request already exists with different items.'},422);
+      }
+    }catch{/* Preserve the retry ID without leaking sandbox internals. */}
+    return reply({error:'The test invoice could not be confirmed. Retry the same cart.'},503);
+  }
   try{
     const endpoint=new URL(process.env.STUDIO_CPA_HQ_REQUEST_URL??'');
     const local=process.env.NODE_ENV==='development'&&endpoint.protocol==='http:'&&endpoint.hostname==='127.0.0.1';

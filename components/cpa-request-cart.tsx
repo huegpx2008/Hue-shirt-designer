@@ -4,10 +4,10 @@ import { cpaCatalog,cpaUnit,cpaTax,maxPieces,type CartLine } from '@/lib/cpa-req
 import styles from './cpa-shop-review.module.css';
 
 const money = (cents:number) => new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(cents/100);
-type Sample = {number: string; totalCents: number; items: {title:string;size:string;quantity:number}[]};
-type Props = {demo:boolean;cart:CartLine[];setCart:(v:CartLine[])=>void;locked:boolean;setLocked:(b:boolean)=>void};
+type Sample = {number: string; contact?: {name:string;email:string;phone:string}; totalCents: number; items: {title:string;size:string;quantity:number}[]};
+type Props = {demo:boolean;sandbox?:boolean;cart:CartLine[];setCart:(v:CartLine[])=>void;locked:boolean;setLocked:(b:boolean)=>void};
 
-export default function CpaRequestCart({demo,cart,setCart,locked,setLocked}:Props) {
+export default function CpaRequestCart({demo,sandbox=false,cart,setCart,locked,setLocked}:Props) {
   const [message,setMessage]=useState('');
   const [sample,setSample]=useState<Sample|null>(null);
   const [done,setDone]=useState(false);
@@ -47,9 +47,9 @@ export default function CpaRequestCart({demo,cart,setCart,locked,setLocked}:Prop
   return <section id="cpa-cart" className={styles.requestCart} aria-labelledby="cpa-cart-title">
     <p className={styles.tag}>CHECK YOUR ITEMS</p>
     <h2 id="cpa-cart-title">Your cart{quantity ? ` · ${quantity}` : ''}</h2>
-    {done && !cart.length && (demo&&sample ? <div role="status"><h3>Sample HQ invoice {sample.number}</h3><p>Unsent · Full amount only · Not in Order Shirts</p>
+    {done && !cart.length && (demo&&sample ? <div role="status"><h3>{sandbox?'Test HQ invoice':'Sample HQ invoice'} {sample.number}</h3><p>Unsent · Full amount only · Not in Order Shirts</p>
       <ul>{sample.items.map((x,i)=><li key={i}>{x.quantity} × {x.title} · {x.size}</li>)}</ul>
-      <p><strong>{money(sample.totalCents)} due</strong></p><p>No real invoice, charge, or customer email. This is a preview of what HQ will receive.</p>
+      <p><strong>{money(sample.totalCents)} due</strong></p>{sandbox ? <><p>Saved in the isolated HQ database. No payment link, charge, email, or production job.</p>{sample.contact&&<p>{sample.contact.name} · {sample.contact.email} · {sample.contact.phone}</p>}</> : <p>No real invoice, charge, or customer email. This is a preview of what HQ will receive.</p>}
       </div> : <p role="status"><strong>Order request received.</strong> Nothing was charged. Hue will review it and email you a secure link to pay the full total.</p>)}
     {!cart.length && !done && <p>Choose a style and size to add it to your cart.</p>}
     {cart.length>0 && <>
@@ -64,9 +64,9 @@ export default function CpaRequestCart({demo,cart,setCart,locked,setLocked}:Prop
       </li>)}</ul>
       <dl><div><dt>Subtotal</dt><dd>{money(subtotal)}</dd></div><div><dt>Sales tax</dt><dd>{money(tax)}</dd></div><div><dt>Local pickup</dt><dd>Free</dd></div><div><dt>Total due after review</dt><dd>{money(subtotal+tax)}</dd></div></dl>
       <form onSubmit={submit}>
-        <p>No account or card needed. Hue will email an invoice for full payment after review. Pickup is in Bethlehem, GA.</p>
+        <p>{sandbox ? 'Private test only. Submit a cart with the sample contact to create an unsent invoice in the isolated HQ database. No payment or emails.' : 'No account or card needed. Hue will email an invoice for full payment after review. Pickup is in Bethlehem, GA.'}</p>
         <fieldset disabled={locked}><label>Name<input name="name" autoComplete="name" maxLength={120} readOnly={demo} defaultValue={demo?"Sample Guest":undefined} required/></label>
-          <label>Email<input name="email" type="email" autoComplete="email" maxLength={254} readOnly={demo} defaultValue={demo?"sample@example.invalid":undefined} required/></label>
+          <label>Email<input name="email" type="email" autoComplete="email" maxLength={254} readOnly={demo} defaultValue={demo?(sandbox?"cpa-preview@example.invalid":"sample@example.invalid"):undefined} required/></label>
           <label>Phone<input name="phone" type="tel" autoComplete="tel" maxLength={40} readOnly={demo} defaultValue={demo?"+1 (404) 555-0100":undefined} required/></label></fieldset>
         <button className={styles.choose} type="submit" disabled={busy}>{busy?'Submitting…':locked?'Retry same request':'Submit order request'}</button>
         {message && <p role="alert">{message}</p>}
