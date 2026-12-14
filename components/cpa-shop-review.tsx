@@ -27,7 +27,7 @@ const sizeLabels: Record<string,string> = { XS:'Extra Small', S:'Small', M:'Medi
 const sizeLabel = (size:string) => sizeLabels[size] || size;
 const dollars = (n:number) => (n/100).toLocaleString('en-US',{style:'currency',currency:'USD'});
 
-function ProductCard({product,index,onSample}: {product:Product;index:number;onSample:()=>void}) {
+function ProductCard({product,index,onSample,closed=false}: {product:Product;index:number;onSample:()=>void;closed?:boolean}) {
   const [view,setView]=useState<View>('front');
   return <article className={styles.card} aria-label={product.name}>
     <div className={styles.photo}>
@@ -45,7 +45,7 @@ function ProductCard({product,index,onSample}: {product:Product;index:number;onS
       <div className={styles.cardFooter}>
         <span className={styles.price}><small>From </small>{dollars(retailBySize[product.id][0][1])}</span>
         <span className={styles.spec}>{retailBySize[product.id][0][0]}–{retailBySize[product.id].at(-1)?.[0]} · Adult sizes</span>
-        <button className={styles.choose} type="button" onClick={onSample}>Choose size <span aria-hidden="true">↗</span></button>
+        {!closed && <button className={styles.choose} type="button" onClick={onSample}>Choose size <span aria-hidden="true">↗</span></button>}
       </div>
     </div>
   </article>;
@@ -73,7 +73,7 @@ function HatCard({hat,onSample,readOnly=false}: {hat:Hat;onSample:()=>void;readO
   </article>;
 }
 
-export default function CpaShopReview({slug,orderMode=false,demo=false}: {slug?:string;orderMode?:boolean;demo?:boolean}) {
+export default function CpaShopReview({slug,orderMode=false,demo=false,closed=false}: {slug?:string;orderMode?:boolean;demo?:boolean;closed?:boolean}) {
   const dialog=useRef<HTMLDialogElement>(null);
   const [size,setSize]=useState('');
   const [quantity,setQuantity]=useState(1);
@@ -112,10 +112,14 @@ export default function CpaShopReview({slug,orderMode=false,demo=false}: {slug?:
   return <main className={styles.page}>
     <nav className={styles.nav} aria-label="Shop navigation">
       <Link href="/shop" className={styles.wordmark}>HUE<span> / </span>STUDIO <small>SHOP</small></Link>
-      {inStore ? (orderMode?<a href="#cpa-cart" className={styles.navLink}>Cart ({cart.reduce((sum,line)=>sum+line.quantity,0)})</a>:<Link href="/shop" className={styles.navLink}>← All shops</Link>) : <Link href="/shop/citizens-police-academy" className={styles.navLink}>Auburn CPA sample ↗</Link>}
+      {inStore ? (orderMode&&!closed?<a href="#cpa-cart" className={styles.navLink}>Cart ({cart.reduce((sum,line)=>sum+line.quantity,0)})</a>:<Link href="/shop" className={styles.navLink}>← All shops</Link>) : <Link href="/shop/citizens-police-academy" className={styles.navLink}>Auburn CPA sample ↗</Link>}
     </nav>
-    <div className={styles.preview}>{orderMode?(demo?'PRIVATE PREVIEW · SAMPLE ORDERS ONLY':'ORDER REQUESTS · PAY AFTER INVOICE REVIEW'):<>DESIGN PREVIEW <span>·</span> NOT ACCEPTING ORDERS</>}</div>
+    <div className={styles.preview}>{closed?'ONLINE ORDERS CLOSED':orderMode?(demo?'PRIVATE PREVIEW · SAMPLE ORDERS ONLY':'ORDER REQUESTS · PAY AFTER INVOICE REVIEW'):<>DESIGN PREVIEW <span>·</span> NOT ACCEPTING ORDERS</>}</div>
     <div className={styles.shell}>
+      {inStore && <aside className={styles.orderSchedule} aria-label="Order and pickup dates">
+        <div><strong>{closed?'Online ordering is closed':'Order online through Jan. 8'}</strong><span>{closed?'Ordering ended Jan. 8, 2027.':'Friday, Jan. 8, 2027 is the last day to order.'}</span></div>
+        <div><strong>Pickup starts Jan. 19</strong><span>Orders will be available on or after Jan. 19, 2027. We’ll notify you when yours is ready for pickup.</span></div>
+      </aside>
       <header className={styles.hero}>
         <div className={styles.heroCopy}>
           <p className={styles.eyebrow}><span />{inStore?'AUBURN, GEORGIA • GROUP STORE':'HUE STUDIO • GROUP STORES'}</p>
@@ -133,8 +137,8 @@ export default function CpaShopReview({slug,orderMode=false,demo=false}: {slug?:
       {inStore ? <section id="collection" className={styles.collection} aria-labelledby="collection-heading">
         <div className={styles.sectionHeader}><div><p className={styles.tag}>THE LINEUP / 01–04</p><h2 id="collection-heading">Find your fit.</h2></div><p>Tap Front or Back to see each side.</p></div>
         {!orderMode && sample && <aside className={styles.selection} role="status"><span>Sample: {sample.quantity} × {sample.name} · {sizeLabel(sample.size)} · {dollars(sample.unitCents * sample.quantity)}. Nothing was submitted.</span><button type="button" onClick={()=>setSample(null)}>Clear sample</button></aside>}
-        <div className={styles.grid}>{products.map((p,i)=><ProductCard key={p.id} product={p} index={i} onSample={()=>openSizePicker(p)} />)}</div>
-        {orderMode && <CpaRequestCart demo={demo} cart={cart} setCart={setCart} locked={cartLocked} setLocked={setCartLocked} />}
+        <div className={styles.grid}>{products.map((p,i)=><ProductCard key={p.id} product={p} index={i} closed={closed} onSample={()=>openSizePicker(p)} />)}</div>
+        {orderMode && !closed && <CpaRequestCart demo={demo} cart={cart} setCart={setCart} locked={cartLocked} setLocked={setCartLocked} />}
         {(!orderMode || demo) && <section className={styles.collection} aria-labelledby="hats-heading">
           <div className={styles.sectionHeader}><div><p className={styles.tag}>THE LINEUP / 05–08</p><h2 id="hats-heading">Navy caps.</h2></div><p>Four styles, each shown in its navy colorway.</p></div>
           <figure className={styles.hatExample}>
@@ -147,7 +151,7 @@ export default function CpaShopReview({slug,orderMode=false,demo=false}: {slug?:
         <div className={styles.sectionHeader}><div><p className={styles.tag}>GROUP STORES</p><h2 id="stores-heading">A shop for your crew.</h2></div><p>The Auburn CPA shop is shown here for layout review only.</p></div>
         <Link href="/shop/citizens-police-academy" className={styles.storeCard}><img src={assets+'/academy-logo.webp'} alt="" /><div><p className={styles.tag}>UNLISTED SAMPLE</p><h3>Auburn Citizens Police Academy</h3><p>4 apparel styles · 4 hat styles</p></div><span aria-hidden="true">↗</span></Link>
       </section>}
-      <footer className={styles.foot}><strong>Hue Graphics &amp; Apparel</strong><span>{orderMode?'Local pickup. Full payment is due after Hue emails your invoice.':'Preview only. Ordering and payment are disabled.'}</span></footer>
+      <footer className={styles.foot}><strong>Hue Graphics &amp; Apparel</strong><span>{closed?'Wait for your ready-for-pickup notice.':orderMode?'Local pickup. Full payment is due after Hue emails your invoice.':'Preview only. Ordering and payment are disabled.'}</span></footer>
     </div>
     <dialog ref={dialog} className={styles.dialog} aria-labelledby="sample-title">
       <form onSubmit={(event)=>{event.preventDefault();if(!selection||unitCents===undefined||!Number.isInteger(quantity)||quantity<1||quantity>99)return;if(orderMode && !('sizes' in selection)){

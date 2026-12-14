@@ -39,3 +39,10 @@
 .requestCart fieldset{border:0;padding:0;margin:1rem 0;display:grid;gap:.6rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
 .requestCart fieldset label{display:grid;gap:.2rem;min-width:0}
 @media(max-width:500px){.requestCart li{grid-template-columns:minmax(0,1fr) auto}.requestCart li button{justify-self:end}}
+
+.orderSchedule{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:1rem 0 1.25rem;border:1px solid #1d4ed8;border-radius:14px;background:#123775;color:#fff;overflow:hidden}
+.orderSchedule>div{display:grid;gap:.35rem;padding:clamp(.85rem,2vw,1.4rem) clamp(1rem,2.4vw,1.55rem)}
+.orderSchedule>div+div{border-left:1px solid #6f9de6}
+.orderSchedule strong{font-size:clamp(1.18rem,2.4vw,1.7rem);line-height:1.15;color:#fff}
+.orderSchedule span{font-size:.92rem;line-height:1.4;color:#eef5ff}
+@media(max-width:560px){.orderSchedule{grid-template-columns:minmax(0,1fr);margin:.8rem 0}.orderSchedule>div+div{border-top:1px solid #6f9de6;border-left:0}}
