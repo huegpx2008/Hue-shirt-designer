@@ -1,6 +1,7 @@
 const root = '/graduation-art';
 
 export const graduationBackgrounds = {
+  navy: { name: 'Navy streaks', preview: `${root}/template-background-navy.webp` },
   blue: { name: 'Blue streaks', preview: `${root}/background-blue.webp` },
   red: { name: 'Red streaks', preview: `${root}/background-red.webp` },
   gold: { name: 'Gold streaks', preview: `${root}/background-gold.webp` },
@@ -11,6 +12,7 @@ type School = {
   name: string;
   logo: string;
   background: keyof typeof graduationBackgrounds;
+  bannerBackground?: keyof typeof graduationBackgrounds;
   base: string;
   accent: string;
   headline: string;
@@ -49,7 +51,7 @@ function school(name: string, mark: string, key: Exclude<GraduationPaletteId, 'n
 
 export const graduationSchools = {
   apalachee: {
-    name: 'Apalachee High School', logo: `${root}/apalachee.svg`, background: 'blue',
+    name: 'Apalachee High School', logo: `${root}/apalachee.svg`, background: 'blue', bannerBackground: 'navy',
     base: '#111b32', accent: '#d0ab67', headline: '#d0ab67', frame: '#d0ab67',
   },
   'winder-barrow': {

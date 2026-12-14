@@ -212,12 +212,14 @@ export default function GraduationForm() {
   const college = collegeName.trim();
   const extras = collegeBound || Boolean(wording.trim());
   const compact = collegeBound && Boolean(wording.trim());
-  const backgroundUrl = theme.background ?
-    (isBanner ? bannerProofBackgrounds[theme.background] : undefined) ?? graduationBackgrounds[theme.background].preview : '';
+  const backgroundKey = isBanner && artworkSchool && 'bannerBackground' in artworkSchool
+    ? artworkSchool.bannerBackground : theme.background;
+  const backgroundUrl = backgroundKey ?
+    (isBanner ? bannerProofBackgrounds[backgroundKey] : undefined) ?? graduationBackgrounds[backgroundKey].preview : '';
   const honorFrame = theme.frame === '#f6f8ff' ? theme.headline : theme.frame;
   const frame = {
     '--base': theme.base, '--accent': theme.accent,
-    '--headline': isBanner && template.titleInk === 'white' ? '#fff' : theme.headline,
+    '--headline': theme.headline,
     '--frame': isBanner ? (honorGrad ? honorFrame : '#fff') : theme.frame,
     '--badge-ink': badgeInk(honorFrame),
     '--background': backgroundUrl ? `url("${backgroundUrl}")` : 'none',

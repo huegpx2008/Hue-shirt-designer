@@ -4,13 +4,11 @@ export const graduationLayouts = {
     name: 'Regular',
     description: 'A tall portrait with a white frame.',
     portrait: { left: '70.75%', top: '29.2%', width: '27.75%', height: '67.7%' },
-    titleInk: 'school',
   },
   honor: {
     name: 'Honor Grad',
     description: 'A school-color frame with an Honor Grad panel.',
     portrait: { left: '68.35%', top: '28.8%', width: '29.55%', height: '67.9%' },
-    titleInk: 'white',
   },
 } as const;
 export type GraduationLayoutId = keyof typeof graduationLayouts;
