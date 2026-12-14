@@ -45,10 +45,11 @@ export async function POST(request: Request){
     const name=clean(customer?.name,120),email=clean(customer?.email,254).toLowerCase(),phone=clean(customer?.phone,40);
     if(typeof requestId!=='string'||!uuid.test(requestId)||!name||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
       ||/[\x00-\x1f\x7f]/.test(name+email+phone))return reply({error:'Enter a valid name and email.'},400);
+    if(!/^[+0-9(). -]+$/.test(phone)||!/^\d{10,15}$/.test(phone.replace(/\D/g,'')))return reply({error:'Enter a valid phone number.'},400);
     const priced=pricedCpaCart(items);
     if(expectedTotalCents!==priced.totalCents)return reply({error:'The total changed. Check the cart before submitting.'},422);
     if(demo){
-      if(email!=='sample@example.invalid'||name!=='Sample Guest'||phone)return reply({error:'Use the sample contact details in this preview.'},400);
+      if(email!=='sample@example.invalid'||name!=='Sample Guest'||phone!=='+1 (404) 555-0100')return reply({error:'Use the sample contact details in this preview.'},400);
       return reply({accepted:true,demoInvoice:{number:'SAMPLE-'+requestId.slice(0,8).toUpperCase(),
         totalCents:priced.totalCents,items:priced.items.map(({title,size,quantity})=>({title,size,quantity})),
         payment:'Full amount only',status:'Unsent · not in production'}});

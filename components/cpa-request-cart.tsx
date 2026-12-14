@@ -67,7 +67,7 @@ export default function CpaRequestCart({demo,cart,setCart,locked,setLocked}:Prop
         <p>No account or card needed. Hue will email an invoice for full payment after review. Pickup is in Bethlehem, GA.</p>
         <fieldset disabled={locked}><label>Name<input name="name" autoComplete="name" maxLength={120} readOnly={demo} defaultValue={demo?"Sample Guest":undefined} required/></label>
           <label>Email<input name="email" type="email" autoComplete="email" maxLength={254} readOnly={demo} defaultValue={demo?"sample@example.invalid":undefined} required/></label>
-          {!demo && <label>Phone (optional)<input name="phone" type="tel" autoComplete="tel" maxLength={40}/></label>}</fieldset>
+          <label>Phone<input name="phone" type="tel" autoComplete="tel" maxLength={40} readOnly={demo} defaultValue={demo?"+1 (404) 555-0100":undefined} required/></label></fieldset>
         <button className={styles.choose} type="submit" disabled={busy}>{busy?'Submitting…':locked?'Retry same request':'Submit order request'}</button>
         {message && <p role="alert">{message}</p>}
       </form>
