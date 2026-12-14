@@ -1,14 +1,15 @@
 'use client';
 
-import { type CSSProperties, type FormEvent, useEffect, useRef, useState } from 'react';
+import { type CSSProperties, type FormEvent, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { graduationBackgrounds, graduationPalettes, graduationSchools, type GraduationPaletteId, type GraduationSchoolId } from '@/lib/graduation-schools';
 import s from './graduation.module.css';
 
 type Product = 'banner' | 'yard';
 type SelectedSchool = GraduationSchoolId | 'other' | '';
-type Crop = { x: number; y: number };
+type Crop = { x: number; y: number; zoom: number };
+type PhotoFrame = { canMoveX: boolean; canMoveY: boolean };
 type Review = { graduate: string; school: string; year: string; manualArtwork: boolean; wording: string; palette: string; honorGrad: boolean; college: string; secondPhoto: boolean };
-const center = { x: 50, y: 50 };
+const center = { x: 50, y: 50, zoom: 100 };
 const formats = ['image/jpeg', 'image/png', 'image/webp'];
 const accept = formats.join(',');
 
@@ -61,14 +62,90 @@ function ImageField({label, image, clear}: {label: string; image: ImageInput; cl
     {(image.url || image.error || image.pending) && <button className={s.clear} type="button" onClick={() => { if (ref.current) ref.current.value = ''; image.clear(); clear?.(); }}>Remove {label.toLowerCase().replace(' (optional)', '')}</button>}
   </div>;
 }
-function CropControls({label, crop, onChange}: {label: string; crop: Crop; onChange: (value: Crop) => void}) {
+function CropControls({label, crop, frame, onChange}: {label: string; crop: Crop; frame: PhotoFrame; onChange: (value: Crop) => void}) {
+  const horizontal = frame.canMoveX || crop.zoom > 100;
+  const vertical = frame.canMoveY || crop.zoom > 100;
   return <details className={s.crop}>
     <summary>Adjust {label.toLowerCase()} position</summary>
-    <label>{label} left / right <input type="range" min="0" max="100" value={crop.x} onChange={e => onChange({...crop, x:Number(e.target.value)})}/></label>
-    <label>{label} up / down <input type="range" min="0" max="100" value={crop.y} onChange={e => onChange({...crop, y:Number(e.target.value)})}/></label>
+    <label>{label} zoom <input type="range" min="100" max="200" value={crop.zoom} aria-valuetext={`${crop.zoom}%`}
+      onChange={e => onChange({...crop, zoom:Number(e.target.value)})}/></label>
+    <label>{label} left / right <input type="range" min="0" max="100" value={crop.x} disabled={!horizontal}
+      onChange={e => onChange({...crop, x:Number(e.target.value)})}/></label>
+    <label>{label} up / down <input type="range" min="0" max="100" value={crop.y} disabled={!vertical}
+      onChange={e => onChange({...crop, y:Number(e.target.value)})}/></label>
+    {(!horizontal || !vertical) && <small>Zoom in to move the photo {(!horizontal && !vertical) ? 'in either direction' : !horizontal ? 'left or right' : 'up or down'}.</small>}
+    <button className={s.clear} type="button" onClick={() => onChange(center)}>Reset {label.toLowerCase()} crop</button>
   </details>;
 }
-const position = ({x, y}: Crop) => ({objectPosition: `${x}% ${y}%`});
+
+const position = ({x, y, zoom}: Crop): CSSProperties => ({
+  objectPosition: `${x}% ${y}%`, transformOrigin: `${x}% ${y}%`, transform: zoom === 100 ? undefined : `scale(${zoom / 100})`,
+});
+
+function usePhotoFrame(url: string) {
+  const ref = useRef<HTMLImageElement>(null);
+  const [frame, setFrame] = useState<PhotoFrame>({canMoveX:false, canMoveY:false});
+  useLayoutEffect(() => {
+    const img = ref.current;
+    if (!url || !img) return;
+    function refresh() {
+      if (!img || !img.naturalWidth || !img.clientWidth || !img.clientHeight) return;
+      const scale = Math.max(img.clientWidth / img.naturalWidth, img.clientHeight / img.naturalHeight);
+      const canMoveX = img.naturalWidth * scale - img.clientWidth > 1;
+      const canMoveY = img.naturalHeight * scale - img.clientHeight > 1;
+      setFrame(old => old.canMoveX === canMoveX && old.canMoveY === canMoveY ? old : {canMoveX, canMoveY});
+    }
+    const observer = new ResizeObserver(refresh);
+    observer.observe(img);
+    img.addEventListener('load', refresh);
+    refresh();
+    return () => { observer.disconnect(); img.removeEventListener('load', refresh); };
+  }, [url]);
+  return [ref, frame] as const;
+}
+
+function FittedNames({first, last}: {first: string; last: string}) {
+  const slot = useRef<HTMLDivElement>(null);
+  const text = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const area = slot.current;
+    const lines = text.current;
+    if (!area || !lines) return;
+    let lastWidth = -1;
+    let lastHeight = -1;
+    let active = true;
+    function fit(force = false) {
+      if (!area || !lines || !active) return;
+      const w = area.clientWidth;
+      const h = area.clientHeight;
+      if (!w || !h || (!force && w === lastWidth && h === lastHeight)) return;
+      lastWidth = w; lastHeight = h;
+      function size(factor: number) {
+        lines!.style.setProperty('--first-fit', `${w * .235 * factor}px`);
+        lines!.style.setProperty('--last-fit', `${w * .146 * factor}px`);
+      }
+      const within = () => lines.scrollHeight <= h && lines.scrollWidth <= w + 1;
+      size(1);
+      if (within()) return;
+      let lo = .20, hi = 1;
+      for (let i = 0; i < 9; i++) {
+        const mid = (lo + hi) / 2;
+        size(mid);
+        if (within()) lo = mid;
+        else hi = mid;
+      }
+      size(lo);
+    }
+    const observer = new ResizeObserver(() => fit());
+    observer.observe(area);
+    fit(true);
+    void document.fonts.ready.then(() => fit(true));
+    return () => { active = false; observer.disconnect(); };
+  }, [first, last]);
+  return <div className={s.nameSlot} ref={slot}><div className={s.names} ref={text}>
+    {first && <strong>{first}</strong>}{last && <b>{last}</b>}
+  </div></div>;
+}
 
 export default function GraduationForm() {
   const [product, setProduct] = useState<Product>('banner');
@@ -86,10 +163,26 @@ export default function GraduationForm() {
   const [crop, setCrop] = useState<Crop>(center);
   const [secondCrop, setSecondCrop] = useState<Crop>(center);
   const [review, setReview] = useState<Review | null>(null);
+  const [previewCollapsed, setPreviewCollapsed] = useState(false);
+  const section = useRef<HTMLElement>(null);
+  const stage = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const wrapper = section.current;
+    const figure = stage.current;
+    if (!wrapper || !figure) return;
+    const resize = () => wrapper.style.setProperty('--preview-height', `${figure.offsetHeight}px`);
+    const observer = new ResizeObserver(resize);
+    observer.observe(figure);
+    resize();
+    return () => observer.disconnect();
+  }, []);
+
   const primary = useImage();
   const secondary = useImage();
   const schoolLogo = useImage();
   const collegeLogo = useImage();
+  const [primaryImageRef, primaryFrame] = usePhotoFrame(primary.url);
+  const [secondaryImageRef, secondaryFrame] = usePhotoFrame(photoLayout === 'single' ? '' : secondary.url);
   const isBanner = product === 'banner';
   const isOther = selection === 'other';
   const showSecond = photoLayout !== 'single';
@@ -99,8 +192,9 @@ export default function GraduationForm() {
   const theme = artworkSchool ?? customTheme;
   const realSchool = isOther ? otherSchool.trim() : selectedSchool?.name ?? '';
   const previewSchool = isOther ? otherSchool.trim() || 'School not listed' : artworkSchool!.name;
-  const first = firstName.trim() || 'Jordan';
-  const last = firstName.trim() ? lastName.trim() : lastName.trim() || 'Taylor';
+  const hasName = Boolean(firstName.trim() || lastName.trim());
+  const first = hasName ? firstName.trim() : 'Jordan';
+  const last = hasName ? lastName.trim() : 'Taylor';
   const college = collegeName.trim();
   const extras = collegeBound || Boolean(wording.trim());
   const compact = collegeBound && Boolean(wording.trim());
@@ -108,8 +202,6 @@ export default function GraduationForm() {
     '--base': theme.base, '--accent': theme.accent, '--headline': theme.headline, '--frame': theme.frame,
     '--background': theme.background ? `url("${graduationBackgrounds[theme.background].preview}")` : 'none',
     '--background-filter': 'filter' in theme ? theme.filter ?? 'none' : 'none',
-    '--first-size': `${Math.max(1.55, Math.min(compact ? 9.8 : 13.8, 81 / Math.max(1, first.length)))}cqw`,
-    '--last-size': `${Math.max(1.45, Math.min(compact ? 6.8 : 8.1, 80 / Math.max(1, last.length)))}cqw`,
   } as CSSProperties;
   const activeImages = [primary, ...(showSecond ? [secondary] : []), ...(isOther ? [schoolLogo] : []), ...(collegeBound ? [collegeLogo] : [])];
 
@@ -122,19 +214,22 @@ export default function GraduationForm() {
       honorGrad, college: collegeBound ? college : '', secondPhoto: showSecond && Boolean(secondary.url) });
   }
 
-  return <section className={s.configure} id="personalize" aria-labelledby="product-title">
+  return <section ref={section} className={s.configure} id="personalize" aria-labelledby="product-title">
     <div className={s.left}>
       <div className={s.productNav} role="group" aria-label="Graduation products">
         <button type="button" aria-pressed={isBanner} onClick={() => {setProduct('banner'); setReview(null);}}>Banner · 36″ × 60″</button>
         <button type="button" aria-pressed={!isBanner} onClick={() => {setProduct('yard'); setReview(null);}}>Yard sign · 18″ × 24″</button>
       </div>
-      <figure className={s.stage} id="artwork-preview">
-        <div className={s.previewLabel}><span>{isBanner ? '60″ × 36″ BANNER' : '24″ × 18″ YARD SIGN'}</span><span>{selection ? 'LIVE PREVIEW' : 'SAMPLE DESIGN'}</span></div>
-        <div className={`${s.art} ${isBanner ? '' : s.yard} ${compact ? s.compact : ''}`} style={frame} data-graduation-art>
+      <figure ref={stage} className={`${s.stage} ${previewCollapsed ? s.stageCollapsed : ''}`} id="artwork-preview">
+        <div className={s.previewLabel}><span>{isBanner ? '60″ × 36″ BANNER' : '24″ × 18″ YARD SIGN'}</span><span>{selection ? 'LIVE PREVIEW' : 'SAMPLE DESIGN'}</span>
+          <button type="button" className={s.previewToggle} aria-controls="graduation-artwork" aria-expanded={!previewCollapsed}
+            onClick={() => setPreviewCollapsed(collapsed => !collapsed)}>{previewCollapsed ? 'Show preview' : 'Hide preview'}</button>
+        </div>
+        <div className={`${s.art} ${isBanner ? '' : s.yard} ${compact ? s.compact : ''}`} style={frame} id="graduation-artwork" data-graduation-art>
           {isBanner && <div className={s.grommets} aria-hidden="true"><i/><i/><i/><i/></div>}
           <div className={s.congrats} role="img" aria-label="Congratulations!"><span/></div>
           <div className={s.artCopy}>
-            <div className={s.names}><strong>{first}</strong>{last && <b>{last}</b>}</div>
+            <FittedNames first={first} last={last}/>
             <div className={s.classLine}>
               {artworkSchool || (isOther && schoolLogo.url) ? <img className={s.schoolLogo} src={artworkSchool?.logo ?? schoolLogo.url} alt={`${previewSchool} logo`}/> :
                 <svg className={s.schoolLogo} viewBox="0 0 64 64" aria-hidden="true"><path d="M5 24 32 14l27 10-27 10L5 24Zm11 7v13c9 8 23 8 32 0V31M55 27v16" stroke="currentColor" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round"/></svg>}
@@ -149,7 +244,7 @@ export default function GraduationForm() {
             </div>}
           </div>
           <div className={`${s.photoStack} ${showSecond ? s.dual : ''} ${photoLayout === 'inset' ? s.inset : ''}`}>
-            <div className={`${s.photo} ${honorGrad ? s.photoWithHonor : ''}`} data-graduation-photo>{primary.url ? <img src={primary.url} alt="Your selected graduate photo" style={position(crop)}/> :
+            <div className={`${s.photo} ${honorGrad ? s.photoWithHonor : ''}`} data-graduation-photo><div className={s.photoViewport}>{primary.url ? <img ref={primaryImageRef} src={primary.url} alt="Your selected graduate photo" style={position(crop)}/> :
               <svg viewBox="0 0 150 180" role="img" aria-label="Sample photo placeholder">
                 <defs><linearGradient id="sample-slate" x2="0" y2="1"><stop stopColor="#8f9dab"/><stop offset="1" stopColor="#3f5267"/></linearGradient></defs>
                 <rect width="150" height="180" fill="url(#sample-slate)"/>
@@ -158,9 +253,9 @@ export default function GraduationForm() {
                 <path d="M19 58 75 36l56 22-56 22zM45 68v18l30 12 30-12V68" fill="#111b2d"/>
                 <path d="M123 61v32" stroke="var(--accent)" strokeWidth="3"/>
                 <text x="75" y="157" textAnchor="middle" fontSize="10" letterSpacing="1.5" fontFamily="sans-serif" fill="#fff">YOUR PHOTO</text>
-              </svg>}{honorGrad && <span className={s.honor}>Honor Grad</span>}</div>
+              </svg>}</div>{honorGrad && <span className={s.honor}>Honor Grad</span>}</div>
             {showSecond && <div className={s.secondPhoto} data-graduation-second-photo>
-              {secondary.url ? <img src={secondary.url} alt="Your selected second photo" style={position(secondCrop)}/> : <span>SECOND<br/>PHOTO</span>}
+              {secondary.url ? <img ref={secondaryImageRef} src={secondary.url} alt="Your selected second photo" style={position(secondCrop)}/> : <span>SECOND<br/>PHOTO</span>}
             </div>}
           </div>
         </div>
@@ -192,12 +287,12 @@ export default function GraduationForm() {
           <label>Class year <input required inputMode="numeric" pattern="[0-9]{4}" maxLength={4} value={year} onChange={e => setYear(e.target.value)}/></label>
         </div>
         <ImageField label="Graduate photo" image={primary} clear={() => {setCrop(center); setReview(null);}}/>
-        {primary.url && <CropControls label="Photo" crop={crop} onChange={setCrop}/>}
+        {primary.url && <CropControls label="Photo" crop={crop} frame={primaryFrame} onChange={value => { setCrop(value); setReview(null); }}/>}
         <label>Photo layout <select value={photoLayout} onChange={e => setPhotoLayout(e.target.value as typeof photoLayout)}>
           <option value="single">One photo</option><option value="overlap">Two photos · overlap</option><option value="inset">Two photos · corner inset</option>
         </select></label>
         {showSecond && <><ImageField label="Second photo" image={secondary} clear={() => {setSecondCrop(center);setReview(null);}}/>
-          {secondary.url && <CropControls label="Second photo" crop={secondCrop} onChange={setSecondCrop}/>}</>}
+          {secondary.url && <CropControls label="Second photo" crop={secondCrop} frame={secondaryFrame} onChange={value => { setSecondCrop(value); setReview(null); }}/>}</>}
         <fieldset className={s.addOns}>
           <legend>Special touches</legend>
           <label className={s.toggle}><input type="checkbox" checked={honorGrad} onChange={e => setHonorGrad(e.target.checked)}/> Add Honor Grad</label>
@@ -209,7 +304,6 @@ export default function GraduationForm() {
           <label>Custom wording (optional) <textarea rows={2} value={wording} maxLength={90} onChange={e => setWording(e.target.value)} placeholder="We’re proud of you!"/></label>
         </fieldset>
         <small>JPG, PNG or WebP up to 10 MB each. Photos and logos stay in this browser during the preview.</small>
-        <a className={s.backToArt} href="#artwork-preview">View artwork ↑</a>
         <button className={s.primary} type="submit">{isBanner ? 'Review sample banner' : 'Review sample quote request'}</button>
         <small>No confirmed 2027 price, checkout, file upload, or quote is sent in this preview.</small>
         {review && <div className={s.summary} role="status">

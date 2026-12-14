@@ -38,9 +38,8 @@
 .photo img,.photo svg{width:100%;height:100%;display:block;object-fit:cover}
 .wide{grid-column:1/-1}
 .schoolHelp{border-left:3px solid #d9b979;background:#f7f2e7;font-size:.8rem;line-height:1.4;padding:8px 10px;color:#4b3e25}
-.backToArt{display:none;color:#244f70;text-decoration:underline;font-weight:700;font-size:.9rem;min-height:44px;align-items:center}
 .summary p{margin-top:3px}
-@media(max-width:760px){.backToArt{display:inline-flex;width:max-content}.stage figcaption{font-size:.74rem}}
+@media(max-width:760px){.stage figcaption{font-size:.74rem}}
 .crop{padding:8px 10px;background:#eff4f8;border:1px solid #cad9e2;border-radius:8px}
 .crop summary{min-height:34px;font-weight:700;font-size:.86rem;cursor:pointer}
 .crop label{margin-top:4px}
@@ -75,3 +74,42 @@
 .photo .honor{background:color-mix(in srgb,var(--frame),#12101b 23%);color:#fff;text-shadow:0 .14cqw .26cqw #000,0 0 .25cqw #000}
 .college img{background:#fffdf7;border-radius:.45cqw;padding:.19cqw}
 .schoolLogo[src$=".webp"]{border-radius:.5cqw;background:#fbf7ef;padding:.55cqw}
+
+/* The artwork stays in view while the form scrolls, not just above the form. */
+.left{position:sticky;top:12px}
+.stage{margin:0}
+.previewLabel{align-items:center}
+.previewToggle{display:none}
+.nameSlot{grid-row:span 1;align-self:stretch;position:relative;min-height:0;min-width:0}
+.names{position:absolute;inset-inline:0;top:50%;transform:translateY(-50%);padding-block:.2cqw .5cqw}
+.names strong,.names b{text-wrap:balance}
+.names strong{font-size:var(--first-fit,12cqw)}
+.names b{font-size:var(--last-fit,7.6cqw)}
+.photoViewport{width:100%;height:100%;min-height:0;min-width:0;overflow:hidden;position:relative}
+.photo .honor{position:relative}
+.secondPhoto img{position:absolute;inset:0}
+.crop input:disabled{opacity:.5;cursor:not-allowed}
+.crop button{display:block;margin-top:8px}
+@media(max-width:767px){
+  /* The site's mobile overflow-x:hidden creates a scroll ancestor that defeats sticky. */
+  :global(html):has(.page),:global(body):has(.page){overflow-x:clip}
+}
+@media(max-width:760px){
+  .configure{display:block}
+  .left{display:contents}
+  .panel{margin-top:16px}
+  .stage{position:sticky;z-index:5;top:0;box-shadow:0 4px 12px #14294328}
+  .productNav{margin-bottom:12px}
+  .previewLabel{margin-bottom:4px}
+  .previewLabel>span:nth-child(2){display:none}
+  .previewToggle{display:inline-flex;align-items:center;min-height:44px;border:0;border-radius:6px;background:transparent;color:#244f70;font:inherit;font-size:.77rem;letter-spacing:0;padding:0 6px;cursor:pointer;text-decoration:underline}
+  .stageCollapsed .art,.stageCollapsed figcaption{display:none}
+  .stageCollapsed .previewLabel{margin-bottom:0}
+  .stage figcaption{margin-top:7px}
+  .panel :is(input,select,textarea,button,summary){scroll-margin-top:calc(var(--preview-height, 240px) + 8px)}
+}
+@media(max-height:490px) and (max-width:760px){
+  .stage{position:relative}
+  .panel :is(input,select,textarea,button,summary){scroll-margin-top:10px}
+}
+@media(max-height:490px) and (min-width:761px){.left{position:relative}}
