@@ -16,7 +16,7 @@ const hats = [
   {id:'cp86', name:'Port Authority Five-Panel Twill Cap', color:'Navy', style:'CP86', copy:'Structured, high-profile cap in cotton twill. The five-panel front offers room for embroidery, and the hook-and-loop strap adjusts to fit.', sizes:[['OSFA',2600]]},
   {id:'ne1020', name:'New Era 39THIRTY Stretch Mesh Cap', color:'Flag Deep Navy', style:'NE1020', copy:'Structured, mid-profile stretch-fit cap with a cotton front, ventilated polyester Spacer Mesh, and a precurved visor.', sizes:[['S/M',3300],['M/L',3300],['L/XL',3300]]},
   {id:'c928', name:'Port Authority Flexfit Wool Blend Cap', color:'Navy', style:'C928', copy:'Classic baseball-cap shape with a structured, mid-profile crown, an acrylic/wool/spandex blend, a curved bill, and a closed stretch-fit back.', sizes:[['S/M',3400],['L/XL',3400]]},
-  {id:'ct106687', name:'Carhartt Rugged Professional Series Cap', color:'Navy', style:'CT106687', copy:'Structured, mid-profile stretch canvas cap with a mesh back, a moisture-wicking sweatband, a curved visor, and an adjustable plastic snap closure.', sizes:[['OSFA',4200]]},
+  {id:'6606', name:'YP Classics Retro Trucker Cap', color:'Navy', style:'6606', copy:'Structured, six-panel mid-profile cap with a curved visor, matching navy mesh back, and an adjustable snapback closure.', sizes:[['OSFA',3000]]},
 ] as const;
 type Product = typeof products[number];
 type Hat = typeof hats[number];
@@ -55,7 +55,7 @@ function HatCard({hat,onSample,readOnly=false}: {hat:Hat;onSample:()=>void;readO
   const [view,setView]=useState<View>('front');
   return <article className={styles.card} aria-label={hat.name}>
     <div className={styles.photo+' '+styles.hatPhoto}>
-      <img src={'/cpa-preview/hats/'+hat.id+(view==='back'?'-back':'')+'.webp'} alt={hat.name+' in '+hat.color+' — '+view+' view of the undecorated cap'} loading="lazy" />
+      <img src={hat.id==='6606' ? (view==='front' ? 'https://cdn.ssactivewear.com/Images/Color/45003_f_fl.jpg' : 'https://cdn.ssactivewear.com/Images/Color/45003_b_fl.jpg') : '/cpa-preview/hats/'+hat.id+(view==='back'?'-back':'')+'.webp'} referrerPolicy="no-referrer" alt={hat.name+' in '+hat.color+' — '+view+' view of the undecorated cap'} loading="lazy" />
     </div>
     <div className={styles.cardContent}>
       <div className={styles.views} role="group" aria-label={hat.name+' photo view'}>
