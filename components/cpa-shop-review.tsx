@@ -13,10 +13,10 @@ const products = [
   {id:'performance', name:'Performance Tee', tag:'LIGHTWEIGHT', copy:'The short-sleeve Sport-Tek performance option.', style:'Sport-Tek ST350 · Grey Concrete'},
 ] as const;
 const hats = [
-  {id:'cp86', name:'Port Authority Five-Panel Twill Cap', color:'Navy', style:'CP86', copy:'Structured, high-profile cap in cotton twill. The five-panel front offers room for embroidery, and the hook-and-loop strap adjusts to fit.', sizes:[['OSFA',2405]]},
-  {id:'ne1020', name:'New Era 39THIRTY Stretch Mesh Cap', color:'Flag Deep Navy', style:'NE1020', copy:'Structured, mid-profile stretch-fit cap with a cotton front, ventilated polyester Spacer Mesh, and a precurved visor.', sizes:[['S/M',3523],['M/L',3523],['L/XL',3523]]},
-  {id:'c928', name:'Port Authority Flexfit Wool Blend Cap', color:'Navy', style:'C928', copy:'Classic baseball-cap shape with a structured, mid-profile crown, an acrylic/wool/spandex blend, a curved bill, and a closed stretch-fit back.', sizes:[['S/M',3663],['L/XL',3663]]},
-  {id:'ct106687', name:'Carhartt Rugged Professional Series Cap', color:'Navy', style:'CT106687', copy:'Structured, mid-profile stretch canvas cap with a mesh back, a moisture-wicking sweatband, a curved visor, and an adjustable plastic snap closure.', sizes:[['OSFA',4885]]},
+  {id:'cp86', name:'Port Authority Five-Panel Twill Cap', color:'Navy', style:'CP86', copy:'Structured, high-profile cap in cotton twill. The five-panel front offers room for embroidery, and the hook-and-loop strap adjusts to fit.', sizes:[['OSFA',2600]]},
+  {id:'ne1020', name:'New Era 39THIRTY Stretch Mesh Cap', color:'Flag Deep Navy', style:'NE1020', copy:'Structured, mid-profile stretch-fit cap with a cotton front, ventilated polyester Spacer Mesh, and a precurved visor.', sizes:[['S/M',3300],['M/L',3300],['L/XL',3300]]},
+  {id:'c928', name:'Port Authority Flexfit Wool Blend Cap', color:'Navy', style:'C928', copy:'Classic baseball-cap shape with a structured, mid-profile crown, an acrylic/wool/spandex blend, a curved bill, and a closed stretch-fit back.', sizes:[['S/M',3400],['L/XL',3400]]},
+  {id:'ct106687', name:'Carhartt Rugged Professional Series Cap', color:'Navy', style:'CT106687', copy:'Structured, mid-profile stretch canvas cap with a mesh back, a moisture-wicking sweatband, a curved visor, and an adjustable plastic snap closure.', sizes:[['OSFA',4200]]},
 ] as const;
 type Product = typeof products[number];
 type Hat = typeof hats[number];
@@ -51,7 +51,7 @@ function ProductCard({product,index,onSample}: {product:Product;index:number;onS
   </article>;
 }
 
-function HatCard({hat,onSample}: {hat:Hat;onSample:()=>void}) {
+function HatCard({hat,onSample,readOnly=false}: {hat:Hat;onSample:()=>void;readOnly?:boolean}) {
   const [view,setView]=useState<View>('front');
   return <article className={styles.card} aria-label={hat.name}>
     <div className={styles.photo+' '+styles.hatPhoto}>
@@ -67,7 +67,7 @@ function HatCard({hat,onSample}: {hat:Hat;onSample:()=>void}) {
       <div className={styles.cardFooter}>
         <span className={styles.price}>{dollars(hat.sizes[0][1])}</span>
         <span className={styles.spec}>{hat.sizes.map(([size])=>sizeLabel(size)).join(' · ')}</span>
-        <button className={styles.choose} type="button" onClick={onSample}>Choose size <span aria-hidden="true">↗</span></button>
+        <>{readOnly?<small>Not yet available to order</small>:<button className={styles.choose} type="button" onClick={onSample}>Choose size <span aria-hidden="true">↗</span></button>}</>
       </div>
     </div>
   </article>;
@@ -135,13 +135,13 @@ export default function CpaShopReview({slug,orderMode=false,demo=false}: {slug?:
         {!orderMode && sample && <aside className={styles.selection} role="status"><span>Sample: {sample.quantity} × {sample.name} · {sizeLabel(sample.size)} · {dollars(sample.unitCents * sample.quantity)}. Nothing was submitted.</span><button type="button" onClick={()=>setSample(null)}>Clear sample</button></aside>}
         <div className={styles.grid}>{products.map((p,i)=><ProductCard key={p.id} product={p} index={i} onSample={()=>openSizePicker(p)} />)}</div>
         {orderMode && <CpaRequestCart demo={demo} cart={cart} setCart={setCart} locked={cartLocked} setLocked={setCartLocked} />}
-        {!orderMode && <section className={styles.collection} aria-labelledby="hats-heading">
+        {(!orderMode || demo) && <section className={styles.collection} aria-labelledby="hats-heading">
           <div className={styles.sectionHeader}><div><p className={styles.tag}>THE LINEUP / 05–08</p><h2 id="hats-heading">Navy caps.</h2></div><p>Four styles, each shown in its navy colorway.</p></div>
           <figure className={styles.hatExample}>
             <img src="/cpa-preview/hats/academy-embroidery.webp" alt="Embroidery mockup showing a silver academy shield on the front and arched Auburn, Georgia lettering on the back of a navy cap" loading="lazy" width="1200" height="800" />
             <figcaption><p className={styles.tag}>EMBROIDERY EXAMPLE</p><p>Silver academy shield and arched Auburn, Georgia lettering. This mockup shows the design, not the exact cap or stitch placement. The photos below show each cap before embroidery.</p></figcaption>
           </figure>
-          <div className={styles.grid}>{hats.map(hat=><HatCard key={hat.id} hat={hat} onSample={()=>openSizePicker(hat)} />)}</div>
+          <div className={styles.grid}>{hats.map(hat=><HatCard key={hat.id} hat={hat} readOnly={orderMode} onSample={()=>openSizePicker(hat)} />)}</div>
         </section>}
       </section> : <section className={styles.collection} aria-labelledby="stores-heading">
         <div className={styles.sectionHeader}><div><p className={styles.tag}>GROUP STORES</p><h2 id="stores-heading">A shop for your crew.</h2></div><p>The Auburn CPA shop is shown here for layout review only.</p></div>
