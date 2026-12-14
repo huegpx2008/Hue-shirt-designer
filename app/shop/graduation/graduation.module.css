@@ -173,16 +173,16 @@
 .art.yard{display:block;padding:0}
 .yard .congrats{position:absolute;left:4%;top:4%;width:92%;height:17%;filter:drop-shadow(.35cqw .45cqw 0 #06070c)}
 .yard .artCopy{display:contents}
-.yard .nameSlot{position:absolute;left:5%;top:25%;width:51%;height:39%}
+.yard .nameSlot{position:absolute;left:5%;top:23%;width:51%;height:30%}
 .yard .names strong,.yard .names b{overflow-wrap:normal;word-break:normal;text-wrap:balance}
 .yard .names b{color:#fff;margin-top:1cqw}
 .yard .classLine{position:absolute;inset:0;pointer-events:none}
-.yard .yardYear{position:absolute;top:66%;left:4%;width:53%;text-align:center;color:#fff;text-transform:uppercase;letter-spacing:.08em;font:800 4.3cqw/1.1 Arial,sans-serif}
+.yard .yardYear{position:absolute;top:76%;left:5%;width:51%;text-align:center;color:#fff;text-transform:uppercase;letter-spacing:.08em;font:800 4.3cqw/1.1 Arial,sans-serif}
 .yard .yardYear b{font:inherit;font-size:1.32em;letter-spacing:.035em;-webkit-text-stroke:0;color:var(--accent)}
-.yard .schoolLogo{position:absolute;left:5%;bottom:6%;width:14cqw;height:12cqw}
-.yard .artExtras{position:absolute;left:22%;right:43%;bottom:4.2%;min-height:13%;margin:0;text-align:left;align-content:center;gap:.4cqw}
-.yard .college{justify-content:flex-start;font-size:2.7cqw}
-.yard .artWording{font-size:2.25cqw;margin:0}
+.yard .schoolLogo{position:absolute;left:30.5%;top:54%;width:21cqw;height:15.4cqw;transform:translateX(-50%)}
+.yard .artExtras{position:absolute;left:5%;right:44%;top:85%;bottom:2.5%;margin:0;text-align:center;align-content:center;gap:.35cqw}
+.yard .college{justify-content:center;font-size:2.65cqw}
+.yard .artWording{font-size:2.2cqw;margin:0}
 .yard .photoStack{position:absolute;left:59.5%;top:24%;width:36%;height:69%}
 .yard .photoStack .photo{margin-top:0}
 .yard .photo .honor{font-size:2.35cqw;padding:.7cqw .25cqw .5cqw}
