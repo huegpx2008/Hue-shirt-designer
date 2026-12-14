@@ -195,6 +195,10 @@ export default function GraduationForm() {
   const [primaryImageRef, primaryFrame] = usePhotoFrame(primary.url);
   const isBanner = product === 'banner';
   const template = graduationLayouts[bannerLayout];
+  const isCollegeLayout = isBanner && bannerLayout === 'college';
+  const letterMaster = bannerLayout === 'honor' ? 'honor' : 'regular';
+  const showCollegeLine = isCollegeLayout || collegeBound;
+  const allowCollegeLogo = isCollegeLayout || (!isBanner && collegeBound);
   const honorGrad = isBanner ? bannerLayout === 'honor' : yardHonor;
   const [secondaryImageRef, secondaryFrame] = usePhotoFrame(isBanner || photoLayout === 'single' ? '' : secondary.url);
   const templatePortrait = isBanner ? template.portrait : undefined;
@@ -210,8 +214,8 @@ export default function GraduationForm() {
   const first = hasName ? firstName.trim() : 'Jordan';
   const last = hasName ? lastName.trim() : 'Taylor';
   const college = collegeName.trim();
-  const extras = collegeBound || Boolean(wording.trim());
-  const compact = collegeBound && Boolean(wording.trim());
+  const extras = showCollegeLine || Boolean(wording.trim());
+  const compact = !isBanner && collegeBound && Boolean(wording.trim());
   const backgroundKey = isBanner && artworkSchool && 'bannerBackground' in artworkSchool
     ? artworkSchool.bannerBackground : theme.background;
   const backgroundUrl = backgroundKey ?
@@ -220,16 +224,17 @@ export default function GraduationForm() {
   const frame = {
     '--base': theme.base, '--accent': theme.accent,
     '--headline': theme.headline,
-    '--frame': isBanner ? (honorGrad ? honorFrame : '#fff') : theme.frame,
+    '--frame': isBanner ? (honorGrad ? honorFrame : (isCollegeLayout ? theme.frame : '#fff')) : theme.frame,
     '--badge-ink': badgeInk(honorFrame),
+    '--college-border': theme.base,
     '--background': backgroundUrl ? `url("${backgroundUrl}")` : 'none',
     '--background-filter': 'filter' in theme ? theme.filter ?? 'none' : 'none',
   } as CSSProperties;
-  const activeImages = [primary, ...(showSecond ? [secondary] : []), ...(isOther ? [schoolLogo] : []), ...(collegeBound ? [collegeLogo] : [])];
+  const activeImages = [primary, ...(showSecond ? [secondary] : []), ...(isOther ? [schoolLogo] : []), ...(allowCollegeLogo ? [collegeLogo] : [])];
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!firstName.trim() || !realSchool || !/^\d{4}$/.test(year) || (collegeBound && !college) ||
+    if (!firstName.trim() || !realSchool || !/^\d{4}$/.test(year) || (showCollegeLine && !college) ||
       activeImages.some(image => image.error || image.pending)) return;
     if (isBanner && !primary.url) {
       setPhotoRequired(true);
@@ -238,7 +243,7 @@ export default function GraduationForm() {
     setPhotoRequired(false);
     setReview({ layout: isBanner ? template.name : 'Yard sign', graduate: [firstName.trim(), lastName.trim()].filter(Boolean).join(' '), school: realSchool, year,
       manualArtwork: isOther, wording: wording.trim(), palette: isOther ? customTheme.name : '',
-      honorGrad, college: collegeBound ? college : '', secondPhoto: showSecond && Boolean(secondary.url) });
+      honorGrad, college: showCollegeLine ? college : '', secondPhoto: showSecond && Boolean(secondary.url) });
   }
 
   return <section ref={section} className={s.configure} id="personalize" aria-labelledby="product-title">
@@ -255,25 +260,25 @@ export default function GraduationForm() {
         <div className={`${s.art} ${isBanner ? s.locked : s.yard} ${compact ? s.compact : ''}`} style={frame} id="graduation-artwork" data-graduation-art data-banner-layout={isBanner ? bannerLayout : undefined}>
           {isBanner
             ? <div className={s.congrats} data-graduation-title role="img" aria-label="Congratulations!">
-                <MasterInk className={s.masterShadow} name={`title-${bannerLayout}`}/>
-                <MasterInk className={s.masterTitle} name={`title-${bannerLayout}`}/>
+                <MasterInk className={s.masterShadow} name={`title-${letterMaster}`}/>
+                <MasterInk className={s.masterTitle} name={`title-${letterMaster}`}/>
               </div>
             : <div className={s.congrats} role="img" aria-label="Congratulations!"><span/></div>}
           <div className={s.artCopy}>
             <FittedNames first={first} last={last}/>
             <div className={s.classLine} data-graduation-class>
-              {artworkSchool || (isOther && schoolLogo.url) ? <img className={s.schoolLogo} src={artworkSchool?.logo ?? schoolLogo.url} alt={`${previewSchool} logo`}/> :
+              {artworkSchool || (isOther && schoolLogo.url) ? <img className={s.schoolLogo} data-school-logo={isOther ? 'custom' : selection || 'apalachee'} src={artworkSchool?.logo ?? schoolLogo.url} alt={`${previewSchool} logo`}/> :
                 <svg className={s.schoolLogo} viewBox="0 0 64 64" aria-hidden="true"><path d="M5 24 32 14l27 10-27 10L5 24Zm11 7v13c9 8 23 8 32 0V31M55 27v16" stroke="currentColor" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round"/></svg>}
               {isBanner
                 ? <span className={s.templateClass} aria-label={`Class of ${year || '2027'}`} role="img">
-                    <MasterInk className={s.masterClass} name={`class-${bannerLayout}`}/>
-                    {!year || year === '2027' ? <MasterInk className={s.masterYear} name={`year-${bannerLayout}`}/> : <b className={s.customYear} aria-hidden="true">{year}</b>}
+                    <MasterInk className={s.masterClass} name={`class-${letterMaster}`}/>
+                    {!year || year === '2027' ? <MasterInk className={s.masterYear} name={`year-${letterMaster}`}/> : <b className={s.customYear} aria-hidden="true">{year}</b>}
                   </span>
                 : <span>Class of <b>{year || '2027'}</b></span>}
             </div>
             {extras && <div className={s.artExtras}>
-              {collegeBound && <div className={s.college}>
-                {collegeLogo.url && <img src={collegeLogo.url} alt="College logo"/>}
+              {showCollegeLine && <div className={s.college} data-college-bound-line>
+                {!isBanner && collegeLogo.url && <img src={collegeLogo.url} alt="College logo"/>}
                 <span>{college || 'College'} Bound</span>
               </div>}
               {wording.trim() && <span className={s.artWording}>{wording.trim()}</span>}
@@ -294,6 +299,9 @@ export default function GraduationForm() {
               {secondary.url ? <img ref={secondaryImageRef} src={secondary.url} alt="Your selected second photo" style={position(secondCrop)}/> : <span>SECOND<br/>PHOTO</span>}
             </div>}
           </div>
+          {isCollegeLayout && (collegeLogo.url || !college) && <div className={s.collegePlate} data-college-logo-panel>
+            {collegeLogo.url ? <img src={collegeLogo.url} alt="College logo"/> : <span aria-hidden="true">COLLEGE<br/>LOGO</span>}
+          </div>}
         </div>
         <figcaption>{previewSchool}{isOther && !schoolLogo.url ? ' · Hue Graphics can add the school logo during proof review.' : ' · Layout preview. Hue Graphics will review the artwork before printing.'}</figcaption>
       </figure>
@@ -342,10 +350,12 @@ export default function GraduationForm() {
         <fieldset className={s.addOns}>
           <legend>Special touches</legend>
           {!isBanner && <label className={s.toggle}><input type="checkbox" checked={yardHonor} onChange={e => setYardHonor(e.target.checked)}/> Add Honor Grad</label>}
-          <label className={s.toggle}><input type="checkbox" checked={collegeBound} onChange={e => setCollegeBound(e.target.checked)}/> Add college-bound line</label>
-          {collegeBound && <>
+          {!isCollegeLayout && <label className={s.toggle}><input type="checkbox" checked={collegeBound} onChange={e => setCollegeBound(e.target.checked)}/> Add college-bound line</label>}
+          {showCollegeLine && <>
             <label>College name <input required pattern={".*\\S.*"} maxLength={60} value={collegeName} onChange={e => setCollegeName(e.target.value)} placeholder="Example: Georgia State"/></label>
-            <ImageField label="College logo (optional)" image={collegeLogo} clear={() => setReview(null)}/>
+            {allowCollegeLogo
+              ? <ImageField label="College logo (optional)" image={collegeLogo} clear={() => setReview(null)}/>
+              : <small>For a larger college logo beside the photo, choose the College Bound layout above.</small>}
           </>}
           <label>Custom wording (optional) <textarea rows={2} value={wording} maxLength={90} onChange={e => setWording(e.target.value)} placeholder="We’re proud of you!"/></label>
         </fieldset>

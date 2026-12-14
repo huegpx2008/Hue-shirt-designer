@@ -1,6 +1,7 @@
 const root = '/graduation-art';
 
 export const graduationBackgrounds = {
+  burgundy: { name: 'Burgundy streaks', preview: `${root}/template-background-burgundy.webp` },
   navy: { name: 'Navy streaks', preview: `${root}/template-background-navy.webp` },
   blue: { name: 'Blue streaks', preview: `${root}/background-blue.webp` },
   red: { name: 'Red streaks', preview: `${root}/background-red.webp` },
@@ -62,14 +63,22 @@ export const graduationSchools = {
     name: 'Barrow Arts & Sciences Academy', logo: `${root}/barrow-arts-sciences.svg`, background: 'blue',
     base: '#14204c', accent: '#57ade3', headline: '#3b65bc', frame: '#f6f8ff',
   },
-  jefferson: school('Jefferson High School', 'jefferson', 'royal-red'),
-  'east-jackson': school('East Jackson Comprehensive High School', 'east-jackson', 'navy-silver'),
-  commerce: school('Commerce High School', 'commerce', 'black-gold'),
+  'jackson-county': {
+    name: 'Jackson County High School', logo: `${root}/jackson-county-paw.webp`, background: 'red',
+    base: '#21080d', accent: '#f44a53', headline: '#fff', frame: '#d9212d',
+  },
+  jefferson: school('Jefferson High School', 'jefferson-diamond-j', 'royal-red'),
+  'east-jackson': school('East Jackson Comprehensive High School', 'east-jackson-eagle', 'navy-silver'),
+  commerce: school('Commerce High School', 'commerce-tiger-c', 'black-gold'),
+  'mill-creek': {
+    name: 'Mill Creek High School', logo: `${root}/mill-creek-mc.webp`, background: 'burgundy',
+    base: '#461326', accent: '#e4ce86', headline: '#f1dda0', frame: '#e4ce86',
+  },
   buford: school('Buford High School', 'buford', 'green-gold'),
-  'east-hall': school('East Hall High School', 'east-hall', 'black-gold'),
+  'east-hall': school('East Hall High School', 'east-hall-viking', 'black-gold'),
   'north-hall': school('North Hall High School', 'north-hall', 'green-silver'),
   'west-hall': school('West Hall High School', 'west-hall', 'navy-silver'),
-  'flowery-branch': school('Flowery Branch High School', 'flowery-branch', 'red-black'),
+  'flowery-branch': school('Flowery Branch High School', 'flowery-branch-falcon', 'red-black'),
 } as const satisfies Record<string, School>;
 
 export type GraduationSchoolId = keyof typeof graduationSchools;

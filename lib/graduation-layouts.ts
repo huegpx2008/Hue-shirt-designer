@@ -10,6 +10,11 @@ export const graduationLayouts = {
     description: 'A school-color frame with an Honor Grad panel.',
     portrait: { left: '68.35%', top: '28.8%', width: '29.55%', height: '67.9%' },
   },
+  college: {
+    name: 'College Bound',
+    description: 'A large college logo panel over the portrait corner.',
+    portrait: { left: '67.1%', top: '27.5%', width: '29.1%', height: '65.8%' },
+  },
 } as const;
 export type GraduationLayoutId = keyof typeof graduationLayouts;
 
