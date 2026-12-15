@@ -34,3 +34,7 @@
 .steps li{counter-increment:setup;display:flex;min-height:42px;align-items:center;gap:8px;padding:7px 9px;background:#0b192c;border:1px solid #2a435d;border-radius:8px;color:#d7eaf8}
 .steps li::before{content:counter(setup);display:grid;place-items:center;flex:none;width:22px;height:22px;border-radius:50%;background:#18496f;color:#d6f0ff;font-size:.75rem;font-weight:900}
 @media(max-width:650px){.intro{display:block;padding-bottom:9px}.pill{display:inline-flex;margin-top:6px;padding:4px 8px}.cards,.custom{grid-template-columns:minmax(0,1fr)}.collections,.custom{margin-top:12px}}
+
+.comingSoon{background:#101e31}
+.comingSoon:hover{border-color:#2a435d;background-color:#101e31}
+.comingSoon .pill{margin-top:auto}
