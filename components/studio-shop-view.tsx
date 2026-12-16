@@ -8,14 +8,15 @@ const dateTime = (value?: string | null) => value ? new Date(value).toLocaleStri
 
 type Props = {
   initialStoreSlug?: string;
+  previewCatalog?: ShopCatalogPayload;
   onAddToCart: (selection: ShopCartSelection) => void;
   onOpenCart: () => void;
 };
 
-export default function StudioShopView({ initialStoreSlug, onAddToCart, onOpenCart }: Props) {
-  const [catalog, setCatalog] = useState<ShopCatalogPayload>(SHOP_PREVIEW_CATALOG);
-  const [loading, setLoading] = useState(true);
-  const [message, setMessage] = useState('Loading the Hue Shop...');
+export default function StudioShopView({ initialStoreSlug, previewCatalog, onAddToCart, onOpenCart }: Props) {
+  const [catalog, setCatalog] = useState<ShopCatalogPayload>(previewCatalog || SHOP_PREVIEW_CATALOG);
+  const [loading, setLoading] = useState(!previewCatalog);
+  const [message, setMessage] = useState(previewCatalog?.message || 'Loading the Hue Shop...');
   const [section, setSection] = useState<'featured' | 'stores'>(initialStoreSlug ? 'stores' : 'featured');
   const [selectedStoreSlug, setSelectedStoreSlug] = useState(initialStoreSlug || '');
   const [selectedProduct, setSelectedProduct] = useState<ShopProduct | null>(null);
@@ -24,6 +25,7 @@ export default function StudioShopView({ initialStoreSlug, onAddToCart, onOpenCa
   const [selectionError, setSelectionError] = useState('');
 
   useEffect(() => {
+    if (previewCatalog) return;
     let canceled = false;
     const load = async () => {
       setLoading(true);
@@ -47,7 +49,7 @@ export default function StudioShopView({ initialStoreSlug, onAddToCart, onOpenCa
     };
     void load();
     return () => { canceled = true; };
-  }, [initialStoreSlug]);
+  }, [initialStoreSlug, previewCatalog]);
 
   const selectedStore = useMemo(() => catalog.groupStores.find((store) => store.slug === selectedStoreSlug) || null, [catalog.groupStores, selectedStoreSlug]);
   const selectedStoreProducts = useMemo(() => selectedStore ? catalog.groupProducts.filter((product) => product.storeId === selectedStore.id) : [], [catalog.groupProducts, selectedStore]);
@@ -55,7 +57,7 @@ export default function StudioShopView({ initialStoreSlug, onAddToCart, onOpenCa
   const openProduct = (product: ShopProduct) => {
     setSelectedProduct(product);
     setQuantity(1);
-    setSelections(Object.fromEntries(product.options.filter((option) => option.type === 'select' && option.choices?.length).map((option) => [option.id, option.choices?.[0] || ''])));
+    setSelections({});
     setSelectionError('');
   };
 
@@ -67,11 +69,19 @@ export default function StudioShopView({ initialStoreSlug, onAddToCart, onOpenCa
       return;
     }
     const store = selectedProduct.storeId ? catalog.groupStores.find((entry) => entry.id === selectedProduct.storeId) || null : null;
-    onAddToCart({ product: selectedProduct, store, quantity: Math.max(1, Math.min(10000, Math.floor(quantity || 1))), selections });
+    if (selectedProduct.storeId && (!store || !isGroupStoreOpen(store))) {
+      setSelectionError('This Group Store is not accepting orders.');
+      return;
+    }
+    if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > 10000) {
+      setSelectionError('Enter a whole quantity between 1 and 10,000.');
+      return;
+    }
+    onAddToCart({ product: selectedProduct, store, quantity, selections });
     setSelectedProduct(null);
   };
 
-  const productGrid = (products: ShopProduct[], empty: string) => products.length ? <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+  const productGrid = (products: ShopProduct[], empty: string, orderingOpen = true) => products.length ? <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
     {products.map((product) => <article key={product.id} className="group overflow-hidden rounded-3xl border border-white/10 bg-[#071522] shadow-[0_20px_58px_rgba(0,0,0,0.34)] transition hover:-translate-y-0.5 hover:border-[#38bdf8]/45">
       <div className="relative flex aspect-[16/10] items-center justify-center overflow-hidden bg-[radial-gradient(circle_at_center,rgba(14,165,233,0.18),transparent_68%),#eef6fb] p-6">
         {product.imageUrl ? <img src={product.imageUrl} alt="" className="h-full w-full object-contain transition duration-300 group-hover:scale-[1.02]" /> : <div className="flex h-24 w-24 items-center justify-center rounded-3xl border border-[#38bdf8]/30 bg-[#0c2a40] text-3xl font-black text-[#67d8ff]">Hue</div>}
@@ -82,8 +92,8 @@ export default function StudioShopView({ initialStoreSlug, onAddToCart, onOpenCa
         <h3 className="mt-2 text-xl font-black text-white">{product.title}</h3>
         <p className="mt-3 min-h-12 text-sm leading-6 text-slate-400">{product.shortDescription}</p>
         <div className="mt-5 flex items-end justify-between gap-3">
-          <div><p className="text-[10px] font-bold uppercase tracking-wide text-slate-500">Starting at</p><p className="mt-1 text-2xl font-black text-green-300">{product.basePrice > 0 ? money(product.basePrice) : 'Set in Admin'}</p></div>
-          <button type="button" disabled={!product.active || product.basePrice <= 0} onClick={() => openProduct(product)} className="rounded-xl bg-[#1686c9] px-4 py-3 text-xs font-black uppercase text-white hover:bg-[#0f75b5] disabled:cursor-not-allowed disabled:bg-white/[0.06] disabled:text-slate-500">{product.active && product.basePrice > 0 ? 'Choose options' : 'Preview only'}</button>
+          <div><p className="text-[10px] font-bold uppercase tracking-wide text-slate-500">Starting at</p><p className="mt-1 text-2xl font-black text-green-300">{product.basePrice > 0 ? money(product.basePrice) : 'Price pending'}</p></div>
+          <button type="button" disabled={!orderingOpen || !product.active || product.basePrice <= 0} onClick={() => openProduct(product)} className="rounded-xl bg-[#1686c9] px-4 py-3 text-xs font-black uppercase text-white hover:bg-[#0f75b5] disabled:cursor-not-allowed disabled:bg-white/[0.06] disabled:text-slate-500">{!orderingOpen ? 'Ordering closed' : product.active && product.basePrice > 0 ? 'Choose options' : 'Preview only'}</button>
         </div>
       </div>
     </article>)}
@@ -92,7 +102,7 @@ export default function StudioShopView({ initialStoreSlug, onAddToCart, onOpenCa
   return <section className="mx-auto w-full max-w-[1800px] px-4 py-5 md:px-6">
     <div className="overflow-hidden rounded-[30px] border border-[#38bdf8]/25 bg-[radial-gradient(circle_at_84%_0%,rgba(14,165,233,0.24),transparent_35%),linear-gradient(135deg,#071827,#050b12)] shadow-[0_30px_100px_rgba(0,0,0,0.48)]">
       <div className="px-6 py-8 md:px-9">
-        <div><p className="text-[11px] font-black uppercase tracking-[0.3em] text-[#67d8ff]">Shop Hue inside Studio</p><h1 className="mt-3 max-w-4xl text-4xl font-black tracking-tight text-white md:text-6xl">Featured products and temporary Group Stores.</h1><p className="mt-4 max-w-3xl text-sm leading-7 text-slate-300 md:text-base">Order graduation banners, limited designs, and other ready-to-personalize products—or open a private store created for your business, school, team, or organization.</p></div>
+        <div><p className="text-[11px] font-black uppercase tracking-[0.3em] text-[#67d8ff]">Shop Hue inside Studio</p><h1 className="mt-3 max-w-4xl text-4xl font-black tracking-tight text-white md:text-6xl">Featured products and temporary Group Stores.</h1><p className="mt-4 max-w-3xl text-sm leading-7 text-slate-300 md:text-base">Order graduation banners, limited designs, and other ready-to-personalize products—or open an unlisted store created for your business, school, team, or organization.</p></div>
       </div>
       <div className="flex flex-wrap gap-2 border-t border-white/10 bg-black/15 px-6 py-4 md:px-9">
         <button type="button" onClick={() => { setSection('featured'); setSelectedStoreSlug(''); }} className={`rounded-xl px-5 py-3 text-xs font-black uppercase ${section === 'featured' ? 'bg-[#1686c9] text-white' : 'border border-white/12 bg-white/[0.04] text-slate-300'}`}>Featured &amp; Seasonal</button>
@@ -109,12 +119,12 @@ export default function StudioShopView({ initialStoreSlug, onAddToCart, onOpenCa
       {selectedStore ? <div>
         <button type="button" onClick={() => setSelectedStoreSlug('')} className="mb-4 rounded-xl border border-white/15 bg-white/[0.04] px-4 py-2 text-xs font-black uppercase text-slate-300 hover:border-[#38bdf8]/50">← All Group Stores</button>
         <div className="overflow-hidden rounded-[28px] border border-violet-300/20 bg-[radial-gradient(circle_at_80%_0%,rgba(124,58,237,0.22),transparent_35%),#071522] p-6 md:p-8">
-          <div className="flex flex-wrap items-start justify-between gap-5"><div><p className="text-[10px] font-black uppercase tracking-[0.24em] text-violet-200">{selectedStore.organization || 'Hue Group Store'}</p><h2 className="mt-2 text-3xl font-black text-white md:text-5xl">{selectedStore.name}</h2><p className="mt-4 max-w-3xl text-sm leading-7 text-slate-300">{selectedStore.description}</p></div><span className={`rounded-full px-3 py-2 text-[10px] font-black uppercase ${isGroupStoreOpen(selectedStore) ? 'bg-green-400/15 text-green-200' : 'bg-amber-300/15 text-amber-100'}`}>{isGroupStoreOpen(selectedStore) ? 'Ordering open' : catalog.previewMode ? 'Preview store' : 'Store closed'}</span></div>
+          <div className="flex flex-wrap items-start justify-between gap-5"><div><p className="text-[10px] font-black uppercase tracking-[0.24em] text-violet-200">{selectedStore.organization || 'Hue Group Store'}</p><h2 className="mt-2 text-3xl font-black text-white md:text-5xl">{selectedStore.name}</h2><p className="mt-4 max-w-3xl text-sm leading-7 text-slate-300">{selectedStore.description}</p></div><span className={`rounded-full px-3 py-2 text-[10px] font-black uppercase ${isGroupStoreOpen(selectedStore) ? 'bg-green-400/15 text-green-200' : 'bg-amber-300/15 text-amber-100'}`}>{isGroupStoreOpen(selectedStore) ? (catalog.previewMode ? 'Visual preview' : 'Ordering open') : catalog.previewMode ? 'Preview store' : 'Store closed'}</span></div>
           <div className="mt-5 flex flex-wrap gap-2 text-xs text-slate-300">{selectedStore.closesAt ? <span className="rounded-xl border border-white/10 bg-black/20 px-3 py-2"><strong className="text-white">Closes:</strong> {dateTime(selectedStore.closesAt)}</span> : null}{selectedStore.deliveryNote ? <span className="rounded-xl border border-white/10 bg-black/20 px-3 py-2"><strong className="text-white">Delivery:</strong> {selectedStore.deliveryNote}</span> : null}<span className="rounded-xl border border-white/10 bg-black/20 px-3 py-2"><strong className="text-white">Store link:</strong> /shop/{selectedStore.slug}</span></div>
         </div>
-        <div className="mt-6">{productGrid(selectedStoreProducts, catalog.previewMode ? 'This preview demonstrates the temporary-store layout. Add products after the Shop tables are installed.' : 'This store does not have published products yet.')}</div>
+        <div className="mt-6">{productGrid(selectedStoreProducts, catalog.previewMode ? 'This preview demonstrates the temporary-store layout. Add products after the Shop tables are installed.' : 'This store does not have published products yet.', isGroupStoreOpen(selectedStore))}</div>
       </div> : <div><div className="mb-5"><p className="text-[10px] font-black uppercase tracking-[0.24em] text-violet-200">Group Stores</p><h2 className="mt-2 text-3xl font-black text-white">Individual checkout. One organized production run.</h2><p className="mt-2 max-w-3xl text-sm leading-6 text-slate-400">Temporary stores can be public or available only to people with their link. Each person orders and pays separately before the store deadline.</p></div>
-        {catalog.groupStores.length ? <div className="grid gap-4 md:grid-cols-2">{catalog.groupStores.map((store) => <button key={store.id} type="button" onClick={() => setSelectedStoreSlug(store.slug)} className="rounded-3xl border border-white/10 bg-[#071522] p-6 text-left transition hover:-translate-y-0.5 hover:border-violet-300/45"><div className="flex items-start justify-between gap-3"><span className="rounded-full bg-violet-400/12 px-3 py-1 text-[10px] font-black uppercase text-violet-200">{store.visibility === 'unlisted' ? 'Private link' : 'Public store'}</span><span className="text-[10px] font-black uppercase text-slate-500">{isGroupStoreOpen(store) ? 'Open' : catalog.previewMode ? 'Preview' : 'Closed'}</span></div><h3 className="mt-4 text-2xl font-black text-white">{store.name}</h3><p className="mt-3 text-sm leading-6 text-slate-400">{store.description}</p><p className="mt-5 text-xs font-black uppercase text-[#9be8ff]">Open store →</p></button>)}</div> : <div className="rounded-3xl border border-dashed border-white/15 bg-white/[0.035] p-10 text-center text-slate-400">No public Group Stores are open. Unlisted stores open from their private link.</div>}
+        {catalog.groupStores.length ? <div className="grid gap-4 md:grid-cols-2">{catalog.groupStores.map((store) => <button key={store.id} type="button" onClick={() => setSelectedStoreSlug(store.slug)} className="rounded-3xl border border-white/10 bg-[#071522] p-6 text-left transition hover:-translate-y-0.5 hover:border-violet-300/45"><div className="flex items-start justify-between gap-3"><span className="rounded-full bg-violet-400/12 px-3 py-1 text-[10px] font-black uppercase text-violet-200">{store.visibility === 'unlisted' ? 'Unlisted link' : 'Public store'}</span><span className="text-[10px] font-black uppercase text-slate-500">{isGroupStoreOpen(store) ? 'Open' : catalog.previewMode ? 'Preview' : 'Closed'}</span></div><h3 className="mt-4 text-2xl font-black text-white">{store.name}</h3><p className="mt-3 text-sm leading-6 text-slate-400">{store.description}</p><p className="mt-5 text-xs font-black uppercase text-[#9be8ff]">Open store →</p></button>)}</div> : <div className="rounded-3xl border border-dashed border-white/15 bg-white/[0.035] p-10 text-center text-slate-400">No public Group Stores are open. Unlisted stores open from their direct link.</div>}
       </div>}
     </div> : null}
 

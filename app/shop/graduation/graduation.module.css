@@ -1,0 +1,239 @@
+.page{min-height:100vh;background:#faf7ef;color:#1a2b44;overflow-wrap:anywhere}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px clamp(16px,5vw,72px);font-weight:800;color:#fff;background:#13233a}
+.nav a:last-child{font-size:.875rem;font-weight:600}.demo{background:#f3d28a;color:#2f261b;text-align:center;padding:8px;font-size:.72rem;font-weight:800;letter-spacing:.13em}
+.wrap{max-width:1280px;margin:auto;padding:clamp(16px,4vw,60px)}
+.hero{background:#172d49;color:white;border-radius:24px;padding:clamp(24px,6vw,76px);background-image:radial-gradient(ellipse at 90% 4%,#365780,transparent 58%);box-shadow:0 20px 45px #172d491a}
+.kicker{font-size:.73rem;font-weight:800;letter-spacing:.17em;text-transform:uppercase;color:#8b5318}.hero .kicker{color:#f8cc80}.hero h1{font-size:clamp(2.4rem,7vw,6.2rem);font-family:Georgia,serif;line-height:.96;font-weight:700;margin:.25em 0}.hero em{color:#ffd78d}.hero>p:last-of-type{max-width:40ch;font-size:1.05rem;margin:18px 0}
+.primary{width:max-content;max-width:100%;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:10px;background:#1c395c;color:white;padding:12px 16px;min-height:46px;font-weight:750;cursor:pointer}.hero .primary{background:#f4d28a;color:#22231f}
+.configure{scroll-margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:clamp(16px,3vw,36px);padding-top:32px;align-items:start}.left,.panel{min-width:0}
+.productNav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.productNav button,.clear{border:1px solid #9aa9b5;border-radius:8px;background:white;padding:9px 13px;min-height:44px;color:#1c395c;font-weight:700;cursor:pointer}.productNav button[aria-pressed=true]{background:#1c395c;color:white;border-color:#1c395c}
+.stage{padding:clamp(12px,3vw,28px);border-radius:18px;background:#dfebf0}.stage figcaption{margin-top:14px;font-size:.8rem}
+.grommets{position:absolute;inset:2%;pointer-events:none}.grommets i{width:6px;height:6px;border:1px solid #eee;background:#1b1c22;border-radius:50%;position:absolute}.grommets i:nth-child(2n){right:0}.grommets i:nth-child(n+3){bottom:0}
+.panel{background:#fff;border:1px solid #d4dfe5;border-radius:18px;padding:clamp(16px,3vw,29px)}.panel h2{font:700 clamp(1.5rem,3vw,2.7rem)/1.05 Georgia,serif;margin:5px 0 8px}.panel>p:not(.kicker){font-size:.93rem}.panel form{margin-top:18px;display:grid;gap:10px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}.panel label{display:grid;gap:4px;font-size:.84rem;font-weight:700;min-width:0}.panel input,.panel select,.panel textarea{border:1px solid #9aabb9;border-radius:8px;padding:9px;min-height:44px;max-width:100%;width:100%;color:#172d49;font-weight:400;font-size:1rem;background:#fbfcfd}.panel small{font-size:.78rem;color:#40576a}.clear{width:max-content}.error{color:#a0292b}.summary{border-left:4px solid #1e7259;background:#eaf7f0;padding:10px 13px}
+.page :is(a,button,input,textarea,select):focus-visible{outline:3px solid #1b80b0;outline-offset:3px}.hero a:focus-visible,.nav a:focus-visible{outline-color:#fff}
+@media(max-width:760px){.configure{grid-template-columns:minmax(0,1fr)}.artCopy strong{font-size:clamp(1.32rem,6vw,2.8rem)}}
+@media(max-width:380px){.fields{grid-template-columns:minmax(0,1fr)}}
+.previewLabel{display:flex;justify-content:space-between;gap:8px;margin-bottom:9px;font-size:.66rem;font-weight:800;letter-spacing:.12em;color:#28405b}
+.stage{scroll-margin-top:15px;background:#e8eef3;padding:clamp(8px,1.6vw,22px)}
+.stage figcaption{line-height:1.4;color:#40576a}
+.art{position:relative;isolation:isolate;container-type:inline-size;aspect-ratio:5/3;display:grid;grid-template:minmax(0,28%) minmax(0,1fr)/minmax(0,57%) minmax(0,1fr);gap:0 3%;padding:1.5% 3% 3%;align-items:stretch;color:#fff;background-color:var(--base);overflow:hidden;box-shadow:0 8px 18px #1429434a}
+.art::before{content:"";position:absolute;inset:0;z-index:-2;background-image:var(--background);background-position:center;background-size:cover;opacity:.87}
+.art::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#06091410 5%,#05070b46 47%,#090a10d9 100%);pointer-events:none}
+.grommets{z-index:2}.grommets i{height:.85cqw;width:.85cqw;box-shadow:0 0 .22cqw #0008}
+.yard{aspect-ratio:4/3;width:min(100%,450px);margin-inline:auto;grid-template-rows:minmax(0,24%) minmax(0,1fr)}
+.congrats{grid-area:1/1/2/3;position:relative;width:100%;height:118%;z-index:1;filter:drop-shadow(.4cqw .62cqw 0 #07070ded);pointer-events:none}
+.congrats span{position:absolute;inset:0;mask-size:contain;mask-repeat:no-repeat;mask-position:center}
+.congrats span{background:var(--headline);mask-image:url('/graduation-art/congratulations-fill.svg')}
+.artCopy{grid-area:2/1;display:grid;grid-template-rows:minmax(0,1fr) auto auto;align-items:center;min-width:0;padding:3% 2% 0 1%;text-align:center}
+.names{min-width:0;align-self:center;line-height:.92;text-transform:uppercase;text-shadow:.24cqw .36cqw #09080bc0}
+.names strong,.names b{display:block;overflow-wrap:anywhere;font-family:"Arial Black",Arial,sans-serif;font-weight:900;line-height:.96;letter-spacing:-.045em}
+.names strong{font-size:var(--first-size)}
+.names b{font-size:var(--last-size);line-height:1;margin-top:.4cqw;color:var(--accent);font-family:"Arial Narrow","Liberation Sans Narrow",Arial,sans-serif;letter-spacing:.035em;font-stretch:condensed}
+.classLine{width:100%;display:flex;align-items:center;justify-content:center;gap:2.2cqw;white-space:nowrap;line-height:1}
+.schoolLogo{width:12.3cqw;height:12.3cqw;object-fit:contain;flex:none;color:var(--accent);filter:drop-shadow(.2cqw .3cqw .23cqw #0009)}
+.classLine span{font:italic 700 6.35cqw/1 "Brush Script MT","URW Chancery L",Georgia,serif;letter-spacing:-.04em}
+.classLine b{font-size:1.06em;color:var(--accent);paint-order:stroke fill;-webkit-text-stroke:.27cqw #fff;letter-spacing:-.04em}
+.artWording{font:italic 700 2.48cqw/1.1 Georgia,serif;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-width:0;margin-top:.5cqw;color:#fbf8f2}
+.photo{grid-area:2/2;position:relative;min-height:0;min-width:0;margin-top:.35cqw;border:.94cqw solid var(--frame);box-shadow:.3cqw .55cqw .72cqw #000b;overflow:hidden;background:#45576b}
+.photo img,.photo svg{width:100%;height:100%;display:block;object-fit:cover}
+.wide{grid-column:1/-1}
+.schoolHelp{border-left:3px solid #d9b979;background:#f7f2e7;font-size:.8rem;line-height:1.4;padding:8px 10px;color:#4b3e25}
+.summary p{margin-top:3px}
+@media(max-width:760px){.stage figcaption{font-size:.74rem}}
+.crop{padding:8px 10px;background:#eff4f8;border:1px solid #cad9e2;border-radius:8px}
+.crop summary{min-height:34px;font-weight:700;font-size:.86rem;cursor:pointer}
+.crop label{margin-top:4px}
+.crop input[type=range]{padding:0;min-height:35px;accent-color:#1c395c}
+
+.art::before{filter:var(--background-filter,none)}
+.photoStack{grid-area:2/2;position:relative;min-width:0;min-height:0;isolation:isolate}
+.photoStack .photo{position:absolute;inset:0}
+.photoStack.dual .photo{inset:0 0 11% 12%}
+.secondPhoto{position:absolute;z-index:1;left:0;bottom:1%;width:48%;height:49%;display:grid;place-items:center;border:.65cqw solid var(--frame);box-shadow:.32cqw .48cqw .8cqw #000c;background:#40546b;color:white;text-align:center;font:800 1.55cqw/1.15 Arial,sans-serif;letter-spacing:.1em;overflow:hidden}
+.secondPhoto img{width:100%;height:100%;min-height:0;object-fit:cover;display:block}
+.photoStack.inset .photo{inset:0}
+.photoStack.inset .secondPhoto{left:auto;right:4%;bottom:4%;width:43%;height:42%}
+.artExtras{display:grid;gap:.32cqw;margin-top:.7cqw;align-content:end;min-width:0}
+.honor{color:var(--accent);text-transform:uppercase;font:900 2.85cqw/1 Arial,sans-serif;letter-spacing:.13em;text-shadow:.18cqw .22cqw #0a0b10}
+.college{display:flex;align-items:center;justify-content:center;gap:1cqw;min-width:0;font:800 2.6cqw/1.05 Georgia,serif;text-shadow:.12cqw .18cqw #0a0b10}
+.college img{max-width:7cqw;width:7cqw;height:5.3cqw;object-fit:contain;flex:none}
+.college span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-width:0;overflow-wrap:anywhere}
+.compact .classLine span{font-size:5.55cqw}.compact .schoolLogo{width:9.8cqw;height:9.8cqw}.compact .artWording{font-size:2.2cqw}
+.addOns{display:grid;gap:10px;border:1px solid #ccd9e1;padding:12px;border-radius:10px;min-width:0}
+.addOns legend{font-size:.94rem;padding:0 5px;color:#203e5d;font-weight:800}
+.panel .toggle{display:flex;align-items:center;gap:9px;min-height:44px}
+.panel .toggle input{width:20px;height:20px;min-height:0;flex:none;accent-color:#1c395c}
+.imageField{display:grid;gap:5px;min-width:0}
+.imageField .clear{max-width:100%;text-align:left}
+.photo.photoWithHonor{display:grid;grid-template-rows:minmax(0,1fr) auto}
+.photo .honor{display:block;background:var(--frame);color:#111824;text-align:center;padding:.56cqw .28cqw .29cqw;font:900 2.25cqw/1 Georgia,serif;letter-spacing:.13em;text-shadow:none}
+.photoStack.dual:not(.inset) .secondPhoto{left:-5%;bottom:-.45%;width:45%;height:48%;transform:rotate(-4deg)}
+.photoStack.dual:not(.inset) .photo{inset:0 0 7% 14%}
+.photoStack.dual:has(.honor):not(.inset) .secondPhoto{bottom:19%}
+.photoStack.inset:has(.honor) .secondPhoto{bottom:16%}
+.photo .honor{background:color-mix(in srgb,var(--frame),#12101b 23%);color:#fff;text-shadow:0 .14cqw .26cqw #000,0 0 .25cqw #000}
+.college img{background:#fffdf7;border-radius:.45cqw;padding:.19cqw}
+.schoolLogo[src$=".webp"]{border-radius:.5cqw;background:#fbf7ef;padding:.55cqw}
+
+/* The artwork stays in view while the form scrolls, not just above the form. */
+.left{position:sticky;top:12px}
+.stage{margin:0}
+.previewLabel{align-items:center}
+.previewToggle{display:none}
+.nameSlot{grid-row:span 1;align-self:stretch;position:relative;min-height:0;min-width:0}
+.names{position:absolute;inset-inline:0;top:50%;transform:translateY(-50%);padding-block:.2cqw .5cqw}
+.names strong,.names b{text-wrap:balance}
+.names strong{font-size:var(--first-fit,12cqw)}
+.names b{font-size:var(--last-fit,7.6cqw)}
+.photoViewport{width:100%;height:100%;min-height:0;min-width:0;overflow:hidden;position:relative}
+.photo .honor{position:relative}
+.secondPhoto img{position:absolute;inset:0}
+.crop input:disabled{opacity:.5;cursor:not-allowed}
+.crop button{display:block;margin-top:8px}
+@media(max-width:767px){
+  /* The site's mobile overflow-x:hidden creates a scroll ancestor that defeats sticky. */
+  :global(html):has(.page),:global(body):has(.page){overflow-x:clip}
+}
+@media(max-width:760px){
+  .configure{display:block}
+  .left{display:contents}
+  .panel{margin-top:16px}
+  .stage{position:sticky;z-index:5;top:0;box-shadow:0 4px 12px #14294328}
+  .productNav{margin-bottom:12px}
+  .previewLabel{margin-bottom:4px}
+  .previewLabel>span:nth-child(2){display:none}
+  .previewToggle{display:inline-flex;align-items:center;min-height:44px;border:0;border-radius:6px;background:transparent;color:#244f70;font:inherit;font-size:.77rem;letter-spacing:0;padding:0 6px;cursor:pointer;text-decoration:underline}
+  .stageCollapsed .art,.stageCollapsed figcaption{display:none}
+  .stageCollapsed .previewLabel{margin-bottom:0}
+  .stage figcaption{margin-top:7px}
+  .panel :is(input,select,textarea,button,summary){scroll-margin-top:calc(var(--preview-height, 240px) + 8px)}
+}
+@media(max-height:490px) and (max-width:760px){
+  .stage{position:relative}
+  .panel :is(input,select,textarea,button,summary){scroll-margin-top:10px}
+}
+@media(max-height:490px) and (min-width:761px){.left{position:relative}}
+
+/* Banner masters use the same trim coordinates on desktop, mobile and export. */
+.layoutPicker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;border:0;padding:0;min-width:0}
+.layoutPicker legend{font-size:.94rem;font-weight:800;color:#203e5d;margin-bottom:6px}
+.panel .layoutChoice{display:flex;align-items:center;gap:8px;min-height:65px;border:1px solid #a4b4c0;border-radius:10px;padding:8px;cursor:pointer;background:#fbfcfd}
+.panel .layoutChoice:has(:checked){background:#edf4fa;border-color:#385d81;box-shadow:inset 0 0 0 1px #385d81}
+.panel .layoutChoice input{appearance:auto;width:17px;height:17px;min-height:0;flex:none;accent-color:#1c395c}
+.layoutChoice strong,.layoutChoice small{display:block;line-height:1.25}
+.locked.art{display:block;padding:0}
+.locked.art::before{opacity:1}
+.locked.art::after{display:none}
+.locked .congrats{position:absolute;top:2.6%;left:1.8%;width:96.4%;height:30.5%;filter:drop-shadow(.48cqw .61cqw 0 #07070d)}
+.locked .artCopy{display:contents;padding:0}
+.locked .nameSlot,.locked .classLine,.locked .artExtras,.locked .photoStack{position:absolute}
+.locked .nameSlot{left:5%;top:34%;width:60%;height:36%}
+.locked .classLine{left:3%;bottom:5.5%;width:64%;height:19%;justify-content:flex-end;gap:3cqw}
+.locked .classLine .schoolLogo{position:absolute;left:0;top:50%;transform:translateY(-50%);width:13cqw;height:10.4cqw}
+.locked .classLine>span{width:48cqw;text-align:center;font-size:8.2cqw}
+.locked .artExtras{left:5%;top:69.8%;width:60%;height:9%;align-content:center;margin:0;gap:.25cqw;text-align:center}
+.locked .college{font-size:2.15cqw}.locked .college span,.locked .artWording{-webkit-line-clamp:1}
+.locked .college img{width:4cqw;height:2.5cqw}
+.locked .artWording{font-size:2cqw;margin:0}
+.locked .photoStack .photo{margin:0;box-sizing:border-box;border-width:.9cqw;box-shadow:none;background:#202020}
+.locked .photo .honor{display:grid;place-items:center;height:5.3cqw;padding:0 .15cqw;background:var(--frame);font:700 3.6cqw/1 Georgia,serif;letter-spacing:.025em;text-shadow:.15cqw .15cqw .18cqw #000d}
+.locked .congrats{inset:0;width:100%;height:100%}
+.locked .classLine{inset:0;width:auto;height:auto;pointer-events:none}
+.locked .classLine .schoolLogo{left:3.2%;top:auto;bottom:5%;transform:none}
+.locked .classLine .templateClass{position:absolute;inset:0;width:auto}
+.templateClass .customYear{position:absolute;left:46.5%;width:21%;top:78.6%;font:italic 700 7.8cqw/1 Georgia,serif}
+.locked[data-banner-layout=honor] .customYear{left:45.3%}
+.locked .photo .honor{height:5.4cqw}
+.locked .congrats{filter:none}
+
+.locked .congrats svg,.templateClass svg{position:absolute;inset:0;width:100%;height:100%}
+.masterShadow{fill:#09090d;transform:translate(.48cqw,.61cqw)}
+.masterTitle{fill:var(--headline)}
+.masterClass{fill:#fff}
+.masterYear{fill:var(--accent)}
+.locked .photo .honor svg{display:block;width:100%;height:100%;fill:var(--badge-ink)}
+
+/* College Bound keeps the college emblem separate from the high school crest and the name. */
+.layoutPicker{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:480px){.layoutPicker{grid-template-columns:minmax(0,1fr)}.panel .layoutChoice{min-height:48px}}
+.locked[data-banner-layout=college] .nameSlot{width:58%;height:35.5%}
+.locked[data-banner-layout=college] .templateClass{transform:translateY(-5.6%) scaleX(.95);transform-origin:left center}
+.locked[data-banner-layout=college] .schoolLogo{bottom:10.6%}
+.locked[data-banner-layout=college] .artExtras{top:auto;bottom:1%;left:5%;width:60%;height:10%;gap:.18cqw;align-content:center}
+.locked[data-banner-layout=college] .college{font-size:2.65cqw}
+.locked[data-banner-layout=college] .college span{-webkit-line-clamp:2}
+.locked[data-banner-layout=college] .artWording{font-size:1.9cqw}
+.collegePlate{position:absolute;z-index:2;right:1.25%;bottom:1.65%;width:16.4%;height:21%;display:grid;place-items:center;overflow:hidden;padding:.58cqw;border:.43cqw solid var(--college-border);background:#fff;box-shadow:.27cqw .3cqw .65cqw #0007;color:#253b57;text-align:center}
+.collegePlate img{width:100%;height:100%;min-width:0;min-height:0;object-fit:contain}
+.collegePlate span{font:900 1.45cqw/1.15 Arial,sans-serif;letter-spacing:.1em}
+
+.schoolLogo:is([data-school-logo="jackson-county"],[data-school-logo="jefferson"],[data-school-logo="mill-creek"],[data-school-logo="commerce"],[data-school-logo="east-hall"],[data-school-logo="east-jackson"],[data-school-logo="flowery-branch"]){background:transparent;padding:0;border-radius:0}
+
+/* The 24 × 18 yard sign has its own road-readable grid rather than a squeezed banner. */
+.art.yard{display:block;padding:0}
+.yard .congrats{position:absolute;left:4%;top:4%;width:92%;height:17%;filter:drop-shadow(.35cqw .45cqw 0 #06070c)}
+.yard .artCopy{display:contents}
+.yard .nameSlot{position:absolute;left:5%;top:23%;width:51%;height:30%}
+.yard .names strong,.yard .names b{overflow-wrap:normal;word-break:normal;text-wrap:balance}
+.yard .names b{color:#fff;margin-top:1cqw}
+.yard .classLine{position:absolute;inset:0;pointer-events:none}
+.yard .yardYear{position:absolute;top:76%;left:5%;width:51%;text-align:center;color:#fff;text-transform:uppercase;letter-spacing:.08em;font:800 4.3cqw/1.1 Arial,sans-serif}
+.yard .yardYear b{font:inherit;font-size:1.32em;letter-spacing:.035em;-webkit-text-stroke:0;color:var(--accent)}
+.yard .schoolLogo{position:absolute;left:30.5%;top:54%;width:21cqw;height:15.4cqw;transform:translateX(-50%)}
+.yard .artExtras{position:absolute;left:5%;right:44%;top:85%;bottom:2.5%;margin:0;text-align:center;align-content:center;gap:.35cqw}
+.yard .college{justify-content:center;font-size:2.65cqw}
+.yard .artWording{font-size:2.2cqw;margin:0}
+.yard .photoStack{position:absolute;left:59.5%;top:24%;width:36%;height:69%}
+.yard .photoStack .photo{margin-top:0}
+.yard .photo .honor{font-size:2.35cqw;padding:.7cqw .25cqw .5cqw}
+.yard .collegePlate{width:18%;height:18%;bottom:3%;right:2%}
+.yard[data-yard-honor] .collegePlate{bottom:19%}
+.yard .photoStack.dual:not(.inset) .secondPhoto{left:0;bottom:0;width:40%;height:36%}
+.yard .photoStack.dual:not(.inset) .photo{inset:0 0 4% 11%}
+.yard[data-yard-college] .photoStack.inset .secondPhoto{right:4%;top:4%;bottom:auto;width:38%;height:35%}
+.yard[data-yard-college] .photoStack.dual:not(.inset) .secondPhoto{z-index:2}
+
+/* Preview shell uses the Hue website and HQ brand palette, not the selected school's palette. */
+.page{--shop-bg:#08111f;--shop-panel:#101e31;--shop-line:#2a435d;--shop-copy:#f4f8fc;--shop-muted:#b5c8da;--shop-blue:#1f73be;--shop-cyan:#50c7ff;min-height:100vh;background:radial-gradient(ellipse at 8% 0%,#122943 0%,transparent 33rem),var(--shop-bg);color:var(--shop-copy);font-family:Arial,Helvetica,sans-serif;color-scheme:dark}
+.wrap{max-width:1440px;padding:clamp(13px,3vw,42px) clamp(12px,4vw,54px)}
+.intro{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:18px;border-bottom:1px solid #22374e;padding-bottom:15px}
+.intro .kicker,.panel .kicker{color:var(--shop-cyan);font-size:.71rem;letter-spacing:.12em}
+.intro h1{font-size:clamp(2rem,4.5vw,4.1rem);line-height:1.02;letter-spacing:-.045em;font-weight:900;margin:4px 0 8px}
+.intro>div>p:last-child{font-size:clamp(.85rem,1vw,1rem);max-width:52ch;color:var(--shop-muted);margin:0}
+.previewPill{flex:none;display:flex;align-items:center;gap:7px;max-width:100%;font-size:.73rem;font-weight:700;color:#b9daf3;border:1px solid #365676;border-radius:100px;background:#142941;padding:7px 11px}
+.previewPill span{width:7px;height:7px;flex:none;border-radius:50%;background:var(--shop-cyan)}
+.configure{padding-top:0;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:clamp(14px,2vw,28px)}
+.productNav{gap:6px}
+.productNav button,.clear{color:#daecfb;background:#122238;border:1px solid #3a5875}
+.productNav button[aria-pressed=true]{background:#173858;border-color:#5c9fd6;color:#fff;box-shadow:inset 0 2px 0 #46a3ed}
+.stage,.panel{background:var(--shop-panel);border:1px solid var(--shop-line);border-radius:13px}
+.stage figcaption,.panel small,.panel>p:not(.kicker){color:var(--shop-muted)}
+.previewLabel{color:#dceafb}
+.previewToggle{color:#a8d8ff}
+.panel>h2{font:900 clamp(1.4rem,2.2vw,2.2rem)/1.08 Arial,Helvetica,sans-serif;letter-spacing:-.035em}
+.panel form{gap:12px}
+.formHeading{margin:6px 0 0;font-size:.95rem;line-height:1.2;color:#edf5fe}
+.layoutPicker legend,.addOns legend{color:#edf5fe}
+.panel .layoutChoice,.panel input:not([type=checkbox],[type=radio],[type=range]),.panel select,.panel textarea,.crop{background:#0a1728;border-color:#3a5875;color:#f4f8fc}
+.panel input::placeholder,.panel textarea::placeholder{color:#9eafbf;opacity:1}
+.panel .layoutChoice:has(:checked){background:#143b5c;border-color:#59a5e6;box-shadow:inset 0 0 0 1px #59a5e6}
+.panel .layoutChoice input,.panel .toggle input,.crop input[type=range]{accent-color:#58aaf0}
+.panel input[type=file]::file-selector-button{font:inherit;border:1px solid #427399;border-radius:5px;background:#163450;color:#e3f3ff;padding:4px 8px}
+.addOns{border-color:#3a5875}
+.primary{background:var(--shop-blue);color:#fff}
+.primary:hover{background:#1d65a5}
+.error{color:#ffb9b9}
+.summary{background:#112c30;border-color:#51baaa;color:#f0fff9}
+.page :is(a,button,input,textarea,select,summary):focus-visible{outline-color:#75c8ff}
+@media(max-width:760px){
+  .intro{display:block;margin-bottom:12px;padding-bottom:9px}
+  .intro h1{margin-block:3px 5px}
+  .previewPill{display:inline-flex;margin-top:6px;padding:4px 8px}
+  .productNav{margin-bottom:8px}
+  .stage{box-shadow:0 6px 16px #020710b8}
+  .panel{margin-top:10px}
+}
+@media(max-width:440px){
+  .productNav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .productNav button{padding-inline:4px;min-width:0;white-space:nowrap;font-size:.77rem}
+}
