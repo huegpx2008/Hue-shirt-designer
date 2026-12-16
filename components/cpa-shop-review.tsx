@@ -114,7 +114,7 @@ export default function CpaShopReview({slug,orderMode=false,demo=false,sandbox=f
       <Link href="/shop" className={styles.wordmark}>HUE<span> / </span>STUDIO <small>SHOP</small></Link>
       {inStore ? (orderMode&&!closed?<a href="#cpa-cart" className={styles.navLink}>Cart ({cart.reduce((sum,line)=>sum+line.quantity,0)})</a>:<Link href="/shop" className={styles.navLink}>← All shops</Link>) : <Link href="/shop/citizens-police-academy" className={styles.navLink}>Auburn CPA sample ↗</Link>}
     </nav>
-    <div className={styles.preview}>{closed?'ONLINE ORDERS CLOSED':orderMode?(demo?(sandbox?'PRIVATE HQ TEST · NO PAYMENTS OR EMAILS':'PRIVATE PREVIEW · SAMPLE ORDERS ONLY'):'ORDER REQUESTS · PAY AFTER INVOICE REVIEW'):<>DESIGN PREVIEW <span>·</span> NOT ACCEPTING ORDERS</>}</div>
+    <div className={styles.preview}>{closed?'ONLINE ORDERS CLOSED':orderMode?(demo?(sandbox?'PRIVATE HQ TEST · NO PAYMENTS OR EMAILS':'PRIVATE PREVIEW · SAMPLE ORDERS ONLY'):'ORDER ONLINE · PAYMENT LINK BY EMAIL'):<>DESIGN PREVIEW <span>·</span> NOT ACCEPTING ORDERS</>}</div>
     <div className={styles.shell}>
       {inStore && <aside className={styles.orderSchedule} aria-label="Order and pickup dates">
         <div><strong>{closed?'Online ordering is closed':'Order online through Jan. 8'}</strong><span>{closed?'Ordering ended Jan. 8, 2027.':'Friday, Jan. 8, 2027 is the last day to order.'}</span></div>
@@ -124,7 +124,7 @@ export default function CpaShopReview({slug,orderMode=false,demo=false,sandbox=f
         <div className={styles.heroCopy}>
           <p className={styles.eyebrow}><span />{inStore?'AUBURN, GEORGIA • GROUP STORE':'HUE STUDIO • GROUP STORES'}</p>
           <h1>{inStore?<>Auburn CPA<br/><em>Merch Shop</em></>:<>Shop Hue.<br/><em>Wear your group.</em></>}</h1>
-          <p className={styles.intro}>{inStore?(closed?'Ordering has closed. We’ll notify you when your order is ready for pickup.':orderMode?'Choose your class apparel and request an invoice from Hue.':'The Auburn Citizens Police Academy apparel collection. Shop class apparel and navy caps.'):'Apparel collections for local groups, teams, and organizations. Each group has its own storefront.'}</p>
+          <p className={styles.intro}>{inStore?(closed?'Ordering has closed. We’ll notify you when your order is ready for pickup.':orderMode?'Choose your class apparel, then check your email for your confirmation and payment link.':'The Auburn Citizens Police Academy apparel collection. Shop class apparel and navy caps.'):'Apparel collections for local groups, teams, and organizations. Each group has its own storefront.'}</p>
           {inStore ? <a className={styles.cta} href="#collection">Explore the collection <span aria-hidden="true">↓</span></a>
             : <Link className={styles.cta} href="/shop/citizens-police-academy">Preview the Auburn CPA shop <span aria-hidden="true">↗</span></Link>}
         </div>
