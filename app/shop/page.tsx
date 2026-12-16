@@ -43,10 +43,10 @@ export default function ShopPage() {
             <span className={s.cardIcon} aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M8 4 3 7l2.5 4.5L8 10v10h8V10l2.5 1.5L21 7l-5-3c-.8 1.5-2.3 2-4 2s-3.2-.5-4-2z"/></svg></span>
             <span className={s.eyebrow}>AUBURN CITIZENS POLICE ACADEMY</span><h3>CPA Merch Shop</h3>
             <p>{graduationPreview ? 'Browse apparel and embroidered hats for the Auburn CPA collection.' :
-              cpaOpen ? 'Class apparel. Order through Jan. 8 for local pickup on or after Jan. 19.' :
+              cpaOpen ? 'Class apparel and embroidered hats. Order through Jan. 8 for local pickup on or after Jan. 19.' :
               'See the collection and pickup information.'}</p>
             <span className={s.cardAction}>{graduationPreview ? 'Explore CPA merch' :
-              cpaOpen ? 'Shop CPA apparel' : 'View CPA collection'} <span aria-hidden="true">→</span></span>
+              cpaOpen ? 'Shop CPA merch' : 'View CPA collection'} <span aria-hidden="true">→</span></span>
           </Link>
         </div>
       </section>
