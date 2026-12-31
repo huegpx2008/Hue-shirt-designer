@@ -50,7 +50,7 @@ export default function CpaRequestCart({demo,sandbox=false,cart,setCart,locked,s
     {done && !cart.length && (demo&&sample ? <div role="status"><h3>{sandbox?'Test HQ invoice':'Sample HQ invoice'} {sample.number}</h3><p>Unsent · Full amount only · Not in Order Shirts</p>
       <ul>{sample.items.map((x,i)=><li key={i}>{x.quantity} × {x.title} · {x.size}</li>)}</ul>
       <p><strong>{money(sample.totalCents)} due</strong></p>{sandbox ? <><p>Saved in the isolated HQ database. No payment link, charge, email, or production job.</p>{sample.contact&&<p>{sample.contact.name} · {sample.contact.email} · {sample.contact.phone}</p>}</> : <p>No real invoice, charge, or customer email. This is a preview of what HQ will receive.</p>}
-      </div> : <p role="status"><strong>Order request received.</strong> Nothing was charged. Check your email for your order confirmation and secure link to pay the full total.</p>)}
+      </div> : <p role="status"><strong>Thank you for your order!</strong> We will follow up with payment instructions. Nothing was charged.</p>)}
     {!cart.length && !done && <p>Choose a style and size to add it to your cart.</p>}
     {cart.length>0 && <>
       <ul>{cart.map((x,i)=><li key={x.productId+':'+x.size}>
@@ -64,7 +64,7 @@ export default function CpaRequestCart({demo,sandbox=false,cart,setCart,locked,s
       </li>)}</ul>
       <dl><div><dt>Subtotal</dt><dd>{money(subtotal)}</dd></div><div><dt>Sales tax</dt><dd>{money(tax)}</dd></div><div><dt>Local pickup</dt><dd>Free</dd></div><div><dt>Total due</dt><dd>{money(subtotal+tax)}</dd></div></dl>
       <form onSubmit={submit}>
-        <p>{sandbox ? 'Private test only. Submit a cart with the sample contact to create an unsent invoice in the isolated HQ database. No payment or emails.' : 'No account or card needed. After you submit, check your email for your order confirmation and secure pay-in-full link. Pickup is in Bethlehem, GA.'}</p>
+        <p>{sandbox ? 'Private test only. Submit a cart with the sample contact to create an unsent invoice in the isolated HQ database. No payment or emails.' : 'No account or card needed. After you submit, check your email for your order confirmation. We will follow up with payment instructions. Pickup is in Bethlehem, GA.'}</p>
         <fieldset disabled={locked}><label>Name<input name="name" autoComplete="name" maxLength={120} readOnly={demo} defaultValue={demo?"Sample Guest":undefined} required/></label>
           <label>Email<input name="email" type="email" autoComplete="email" maxLength={254} readOnly={demo} defaultValue={demo?(sandbox?"cpa-preview@example.invalid":"sample@example.invalid"):undefined} required/></label>
           <label>Phone<input name="phone" type="tel" autoComplete="tel" maxLength={40} readOnly={demo} defaultValue={demo?"+1 (404) 555-0100":undefined} required/></label></fieldset>
